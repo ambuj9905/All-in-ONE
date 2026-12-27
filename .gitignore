@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+data/*.db
+data/*.db-*
+backups/
+public/uploads/*
+!public/uploads/.gitkeep
+.env
+.env.local
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
