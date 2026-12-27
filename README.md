@@ -1,6 +1,6 @@
 # ALL IN ONE — Wholesale E‑Commerce
 
-**Live site:** <https://all-in-one-wholesale-3d1635.freebuff.site> · **Admin:** <https://all-in-one-wholesale-3d1635.freebuff.site/admin/login> (`admin@allinone.com`, change the password after first sign-in).
+**Live site:** <https://all-in-one-wholesale-3d1635.freebuff.site> · **Admin:** <https://all-in-one-wholesale-3d1635.freebuff.site/admin/login> (`allinonewholesale20@gmail.com`, change the password after first sign-in).
 
 The live site runs on Cloudflare (Sites) with D1 for the database and R2 for uploaded images. The guide below is for running the same code on your own computer or a VPS. On the live site, email/Razorpay keys go in Sites → Secrets, not `.env.local`.
 
@@ -43,7 +43,7 @@ The database seed creates one admin account and no demo customer.
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `ADMIN_EMAIL` from `.env.local`, else `admin@allinone.com` | `ADMIN_PASSWORD` from `.env.local`; if empty, `npm run seed` prints a random password once |
+| Admin | `ADMIN_EMAIL` from `.env.local`, else `allinonewholesale20@gmail.com` | `ADMIN_PASSWORD` from `.env.local`; if empty, `npm run seed` prints a random password once |
 
 Admin login: **/admin/login** (link also in the top bar under “Admin”).
 
@@ -183,4 +183,3 @@ src/lib/seed-data.ts   Full catalogue seed: 39 categories, 767 products, 3 banne
 - Clothing-like catalogue items (cap, socks, e-gloves, raincoats and innerwear) have been removed from the website. The website now has 767 products in 39 categories. Cleaning gloves and a woolen door mat are still included because they are household products, not clothing.
 - The address in `src/lib/settings.ts` is now the Sasaram address (Mico, Near Rohit Hotel & Satyam Palace, Mehta Colony, Sasaram, Bihar). The PIN code, phone, WhatsApp number, email IDs, business hours and social links are still placeholders — send the real details to update them in the same file.
 - Online payments use Razorpay and stay disabled until `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` are added. Offline methods (bank transfer, UPI, cash on delivery or approved credit terms) still work. No card or UPI details are collected or stored on this website.
-# All-in-ONE

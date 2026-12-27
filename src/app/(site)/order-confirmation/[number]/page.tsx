@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Package, ArrowRight, Truck, MessageCircle, FileText } from "lucide-react";
 import { getOrderByNumber } from "@/lib/queries";
-import { WHATSAPP_LINK, formatDate, formatINR } from "@/lib/settings";
+import { SITE, WHATSAPP_LINK, formatDate, formatINR } from "@/lib/settings";
 import { courierLabel, trackingUrlFor } from "@/lib/courier";
 import ScrollToTop from "@/components/ScrollToTop";
 import RazorpayPayNow from "@/components/RazorpayPayNow";
@@ -44,6 +44,11 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
           : order.payment_method === "cod"
             ? "Pay on delivery (after confirmation)"
             : "To be confirmed by our team";
+
+  const waItems = (order.items || []).map((it) => `${it.quantity} x ${it.product_name}`).join(", ");
+  const orderWhatsApp = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+    `Hello ALL IN ONE, I placed order ${order.order_number}.\nName: ${order.customer_name}\nPhone: ${order.phone}\nItems: ${waItems}\nTotal: ${formatINR(order.total)}\nPayment: ${paymentMethodLabel}\nPlease confirm my order.`
+  )}`;
 
   return (
     <div className="container confirm-wrap">
@@ -232,8 +237,8 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
         <Link href="/catalogue" className="btn btn-primary">
           Continue shopping <ArrowRight size={16} />
         </Link>
-        <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" className="btn btn-outline">
-          <MessageCircle size={16} /> Message us on WhatsApp
+        <a href={orderWhatsApp} target="_blank" rel="noreferrer" className="btn btn-outline">
+          <MessageCircle size={16} /> Send order details on WhatsApp
         </a>
         <Link href={`/invoice/${order.order_number}`} className="btn btn-outline">
           <FileText size={16} /> GST invoice

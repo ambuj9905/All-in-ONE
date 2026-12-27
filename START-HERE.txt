@@ -5,8 +5,8 @@ LIVE WEBSITE (internet par chal rahi hai)
 -----------------------------------------
   Customer site: https://all-in-one-wholesale-3d1635.freebuff.site
   Admin:         https://all-in-one-wholesale-3d1635.freebuff.site/admin/login
-  Email:         admin@allinone.com
-  Password:      Aio@Sasaram#9162  (pehli baar login karke My Account -> Login & Security se badal lein)
+  Email:         allinonewholesale20@gmail.com
+  Password:      Gautam@9162  (pehli baar login karke My Account -> Login & Security se badal lein)
 
   Website ka data Cloudflare ke database (D1) me aur upload ki hui photos
   Cloudflare storage (R2) me safe rehta hai. Hosting free hai.
@@ -46,7 +46,7 @@ LOGIN DETAILS
 
 Admin:
   URL:      http://localhost:3000/admin/login
-  Email:    admin@allinone.com
+  Email:    allinonewholesale20@gmail.com
   Password: "npm run seed" chalane par terminal me print hota hai.
             Apna password pehle se set karna ho to .env.local me
             ADMIN_PASSWORD aur ADMIN_EMAIL likhen (fresh database par).

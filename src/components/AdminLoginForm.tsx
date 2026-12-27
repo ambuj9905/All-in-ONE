@@ -55,7 +55,7 @@ export default function AdminLoginForm() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@allinone.com"
+                placeholder="allinonewholesale20@gmail.com"
                 autoComplete="username"
               />
             </label>

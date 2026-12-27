@@ -119,7 +119,21 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
       ) : (
         <div className="admin-order-list">
           {filtered.map((o) => {
-            const digits = o.phone.replace(/\D/g, "");
+            const rawDigits = o.phone.replace(/\D/g, "");
+            const digits = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+            const waLines = (o.items || []).map((it) => `- ${it.quantity} x ${it.product_name} = ${formatINR(it.price * it.quantity)}`);
+            const waText = [
+              `Hello ${o.customer_name}, this is ALL IN ONE.`,
+              `Order: ${o.order_number}`,
+              `Status: ${o.status}`,
+              ...waLines,
+              `Total: ${formatINR(o.total)}`,
+              `Payment: ${PAYMENT_LABELS[o.payment_method] || o.payment_method} (${PAYMENT_STATUS_LABELS[o.payment_status] || o.payment_status})`,
+              o.tracking_number ? `Tracking: ${courierLabel(o.courier_name)} - ${o.tracking_number}` : "",
+              o.tracking_number ? `Track: ${trackingUrlFor(o.courier_name, o.tracking_number, o.tracking_url)}` : "",
+              "",
+              "Thank you for ordering from ALL IN ONE Wholesale Co.",
+            ].filter((l) => l !== "").join("\n");
             return (
               <div className="admin-order-card" key={o.id}>
                 <div className="admin-order-head">
@@ -140,8 +154,8 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
                     <p><a href={`mailto:${o.email}`}><Mail size={13} /> {o.email}</a></p>
                     <p><a href={`tel:${o.phone}`}><Phone size={13} /> {o.phone}</a></p>
                     {digits.length >= 10 && (
-                      <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="admin-wa-link">
-                        <MessageCircle size={14} /> Message on WhatsApp
+                      <a href={`https://wa.me/${digits}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer" className="admin-wa-link">
+                        <MessageCircle size={14} /> Send order details on WhatsApp
                       </a>
                     )}
                   </div>
