@@ -61,8 +61,12 @@ export default function CheckoutForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError("");
+    if (cart.some((i) => i.quantity < 1)) {
+      setError("Enter 1 or more pieces for every item in your cart.");
+      return;
+    }
+    setBusy(true);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -155,8 +159,8 @@ export default function CheckoutForm({
               />
             </label>
             <label className="field">
-              <span>Email address *</span>
-              <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
+              <span>Email address (optional)</span>
+              <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" placeholder="For invoice and updates" />
             </label>
             <label className="field">
               <span>Business / shop name</span>
