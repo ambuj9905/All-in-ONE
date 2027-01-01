@@ -248,7 +248,7 @@ export default function AccountClient({
           )}
           <div>
             <strong>{user.name}</strong>
-            <span>{user.email}</span>
+            <span>{user.email || user.phone || "Wholesale customer"}</span>
           </div>
         </div>
         <nav className="account-nav" aria-label="Account menu">
@@ -636,7 +636,7 @@ export default function AccountClient({
             )}
             <div style={{ marginTop: 26, paddingTop: 20, borderTop: "1px solid var(--line)", display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13, color: "var(--muted)" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-                <Mail size={15} /> {user.email} {user.email_verified ? "· verified" : "· not verified"}
+                <Mail size={15} /> {user.email ? `${user.email} ${user.email_verified ? "· verified" : "· not verified"}` : "No email added"}
               </span>
               {user.phone && (
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
