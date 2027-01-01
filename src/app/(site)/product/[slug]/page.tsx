@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!product) return { title: "Product not found" };
   return {
     title: `${product.name} — Wholesale at ${formatPriceRange(product.price, product.price_max)}`,
-    description: `${product.short_description} MOQ ${product.moq} pcs. Buy wholesale online from ALL IN ONE.`,
+    description: `${product.short_description} Buy wholesale online from ALL IN ONE. Order 1 piece or more.`,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
       title: `${product.name} | ALL IN ONE Wholesale`,
@@ -110,10 +110,6 @@ export default async function ProductPage({ params }: { params: Params }) {
                     <tr>
                       <th>Wholesale price</th>
                       <td>{formatPriceRange(product.price, product.price_max)} per piece</td>
-                    </tr>
-                    <tr>
-                      <th>Minimum order</th>
-                      <td>{product.moq} pieces (1 carton)</td>
                     </tr>
                     <tr>
                       <th>Availability</th>

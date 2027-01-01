@@ -25,7 +25,7 @@ export default function EnquiryModal({
       phone: "",
       company: "",
       message: product?.name
-        ? `Hello, I would like wholesale pricing and details for "${product.name}". Please share your best quote and minimum order quantity.`
+        ? `Hello, I would like wholesale pricing and details for "${product.name}". Please share your best quote.`
         : "",
     });
     setError("");
@@ -85,7 +85,7 @@ export default function EnquiryModal({
           <>
             <span className="eyebrow">Wholesale enquiry</span>
             <h3>{product?.name ? "Ask about this product" : "Talk to our wholesale team"}</h3>
-            <p className="modal-sub">Share a few details and we will send you trade pricing, MOQ and delivery timelines.</p>
+            <p className="modal-sub">Share a few details and we will send you trade pricing and delivery timelines.</p>
             <form onSubmit={submit} className="form-grid">
               <label className="field">
                 <span>Full name *</span>

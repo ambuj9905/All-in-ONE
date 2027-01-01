@@ -10,7 +10,7 @@ const FALLBACK: Banner[] = [
   {
     id: 0,
     title: "Everything your shop needs. One wholesale catalogue.",
-    subtitle: "39 categories — from diyas and bottles to lunch boxes, fans, watches and stationery — with clear prices and MOQ on every product.",
+    subtitle: "39 categories — from diyas and bottles to lunch boxes, fans, watches and stationery — with clear prices on every product.",
     button_text: "Explore Catalogue",
     button_link: "/catalogue",
     image: "/images/catalogue/swastik-diya-gold-silver-german-silver.webp",
@@ -70,7 +70,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
                 <Check size={14} />
                 <strong>Catalogue-based range</strong>
               </div>
-              <p>Only the products listed in our catalogue, with price and MOQ shown</p>
+              <p>Only the products listed in our catalogue, with clear prices</p>
             </div>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
             </span>
             <div>
               <strong>Clear catalogue prices</strong>
-              <span>MOQ shown on every product</span>
+              <span>Clear price per piece</span>
             </div>
           </div>
           <div className="hero-chip hero-chip-bottom">

@@ -6,14 +6,14 @@ import { SITE } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "FAQ — Frequently Asked Questions",
-  description: "Answers about wholesale ordering, MOQ, payments, shipping, tracking, returns, refunds, accounts and OTP sign-in at ALL IN ONE.",
+  description: "Answers about wholesale ordering, payments, shipping, tracking, returns, refunds, accounts and OTP sign-in at ALL IN ONE.",
   alternates: { canonical: "/faq" },
 };
 
 const FAQS: { q: string; a: React.ReactNode }[] = [
   {
-    q: "What is the minimum order quantity (MOQ)?",
-    a: "Every product page shows its MOQ in pieces (usually one carton). Add at least that many pieces to your cart to order that product.",
+    q: "Can I order a single piece?",
+    a: "Yes. You can order 1 piece or more of any product. If a product has limited stock, the product page shows how many pieces are in stock.",
   },
   {
     q: "Who can buy from ALL IN ONE?",
@@ -49,11 +49,11 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "How does sign-in with OTP work?",
-    a: "Enter your email (or mobile number) and choose OTP. We send a 6-digit code that is valid for 10 minutes and works only once. Enter it to sign in — no password needed. Never share your code with anyone.",
+    a: "Enter your email and press Send OTP. We email a 6-digit code that is valid for 10 minutes and works only once. Enter it to sign in — no password needed. Never share your code with anyone.",
   },
   {
     q: "I did not get the OTP email. What should I do?",
-    a: "Wait 45 seconds and press Send a new code. Check your Spam or Promotions folder too. If it still does not arrive, sign in with your password or message us on WhatsApp.",
+    a: "Wait 45 seconds and press Send a new code. Check your Spam or Promotions folder too. If it still does not arrive, message us on WhatsApp.",
   },
   {
     q: "How do I write a product review?",

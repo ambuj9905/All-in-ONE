@@ -7,7 +7,7 @@ import { FREE_SHIPPING_THRESHOLD, SHIPPING_FLAT, SITE, WHATSAPP_LINK, formatINR 
 export const metadata: Metadata = {
   title: "How to Order — Wholesale Ordering in 5 Simple Steps",
   description:
-    "Learn how to place a wholesale order with ALL IN ONE: browse the catalogue, check MOQs, add to cart, checkout and confirm payment. Everything you need to know.",
+    "Learn how to place a wholesale order with ALL IN ONE: browse the catalogue, check prices and stock, add to cart, checkout and confirm payment. Everything you need to know.",
   alternates: { canonical: "/how-to-order" },
 };
 
@@ -34,12 +34,12 @@ export default function HowToOrderPage() {
           <div className="step-card">
             <span className="step-num">1</span>
             <h3>Browse the catalogue</h3>
-            <p>Explore by category or search for a product. Each listing shows the wholesale price, MRP, MOQ and product details.</p>
+            <p>Explore by category or search for a product. Each listing shows the wholesale price, MRP, stock and product details.</p>
           </div>
           <div className="step-card">
             <span className="step-num">2</span>
             <h3>Choose your quantity</h3>
-            <p>Add products to your cart. You can mix categories and adjust quantities in the cart before checkout. The MOQ is the minimum per product.</p>
+            <p>Add products to your cart. You can mix categories and adjust quantities in the cart before checkout. Order 1 piece or more.</p>
           </div>
           <div className="step-card">
             <span className="step-num">3</span>
@@ -63,10 +63,10 @@ export default function HowToOrderPage() {
           </div>
         </div>
 
-        <h2>Minimum order quantities (MOQ)</h2>
+        <h2>Order quantity and stock</h2>
         <p>
-          Every product has its own MOQ, shown clearly on the product card and product page. The MOQ follows the carton
-          packing of that product. You can combine as many products and categories as you like in one order.
+          You can order 1 piece or more of any product. If a product has limited stock, the stock limit is shown on its page
+          and the website will not accept more than that. You can combine as many products and categories as you like in one order.
         </p>
         <p>
           Need an assorted size or colour mix? Add a note in the “Order notes” box at checkout or message us. We will do

@@ -11,7 +11,6 @@ export interface CartItem {
   mrp: number;
   image: string;
   quantity: number;
-  moq: number;
 }
 
 interface Toast {
@@ -51,7 +50,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-      if (Array.isArray(c)) setCart(c.filter((i) => i && typeof i.id === "number" && i.quantity > 0));
+      if (Array.isArray(c)) setCart(c.filter((i) => i && typeof i.id === "number" && Number.isFinite(i.quantity) && i.quantity >= 0));
       const w = JSON.parse(localStorage.getItem(WISH_KEY) || "[]");
       if (Array.isArray(w)) setWishlist(w.filter((i) => typeof i === "number"));
     } catch {
@@ -76,7 +75,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (product: Product, quantity?: number, silent = false) => {
-      const qty = Math.max(product.moq || 1, Math.floor(quantity ?? product.moq ?? 1));
+      const qty = Math.max(1, Math.floor(quantity ?? 1));
       setCart((prev) => {
         const existing = prev.find((i) => i.id === product.id);
         if (existing) {
@@ -92,7 +91,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             mrp: product.mrp,
             image: product.images[0] || "",
             quantity: qty,
-            moq: product.moq,
           },
         ];
       });
@@ -102,7 +100,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateQuantity = useCallback((id: number, quantity: number) => {
-    setCart((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: Math.max(1, Math.floor(quantity) || 1) } : i)));
+    setCart((prev) =>
+      prev.map((i) =>
+        i.id === id ? { ...i, quantity: Math.max(0, Math.min(100000, Math.floor(Number.isFinite(quantity) ? quantity : 0))) } : i
+      )
+    );
   }, []);
 
   const removeFromCart = useCallback((id: number) => {
