@@ -16,6 +16,17 @@ function mapCategory(row: Row): Category {
   };
 }
 
+/** Removes old MOQ wording from catalogue copy shown on the site. */
+export function cleanCatalogCopy(text: string): string {
+  return text
+    .replace(/\s*·\s*MOQ\s*\d+\s*pcs/gi, "")
+    .replace(/Minimum order quantity is \d+ pcs \(1 carton\), priced at/gi, "Priced at")
+    .replace(/Minimum order quantity is [^.]+\.\s*/gi, "")
+    .replace(/\bMOQ\s*\d*\s*pcs?/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function mapProduct(row: Row): Product {
   let images: string[] = [];
   try {
@@ -31,12 +42,12 @@ function mapProduct(row: Row): Product {
     category_id: Number(row.category_id),
     ...(row.category_name ? { category_name: String(row.category_name) } : {}),
     ...(row.category_slug ? { category_slug: String(row.category_slug) } : {}),
-    short_description: String(row.short_description ?? ""),
-    description: String(row.description ?? ""),
+    short_description: cleanCatalogCopy(String(row.short_description ?? "")),
+    description: cleanCatalogCopy(String(row.description ?? "")),
     price: Number(row.price),
     price_max: Number(row.price_max ?? 0) || Number(row.price),
     mrp: Number(row.mrp),
-    moq: Number(row.moq),
+    moq: 1,
     stock: row.stock === null || row.stock === undefined ? null : Number(row.stock),
     images,
     is_new: Number(row.is_new ?? 0),
@@ -47,11 +58,16 @@ function mapProduct(row: Row): Product {
   };
 }
 
+export function isPlaceholderEmail(email: string): boolean {
+  return /@phone\.allinone\.local$/i.test(email);
+}
+
 export function mapUser(row: Row): User {
+  const rawEmail = String(row.email ?? "");
   return {
     id: Number(row.id),
     name: String(row.name),
-    email: String(row.email),
+    email: isPlaceholderEmail(rawEmail) ? "" : rawEmail,
     phone: String(row.phone ?? ""),
     role: String(row.role) === "admin" ? "admin" : "customer",
     provider: String(row.provider ?? "email"),

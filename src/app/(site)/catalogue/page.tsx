@@ -10,9 +10,9 @@ import { countProducts, getCategories, getCategoryBySlug, getProducts } from "@/
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Wholesale Catalogue — 39 Categories at Clear Prices & MOQ",
+  title: "Wholesale Catalogue — 39 Categories at Clear Prices",
   description:
-    "Browse the full ALL IN ONE wholesale catalogue: 767 products across 39 categories with catalogue prices, MOQ in pieces and product photos.",
+    "Browse the full ALL IN ONE wholesale catalogue: 767 products across 39 categories with catalogue prices, clear stock and product photos.",
   alternates: { canonical: "/catalogue" },
 };
 
@@ -40,6 +40,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   const totalProducts = categories.reduce((sum, c) => sum + (c.product_count ?? 0), 0);
   const start = totalFound === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const end = Math.min(totalFound, page * PAGE_SIZE);
+  const sidebarCats = (activeCategory ? [activeCategory, ...categories.filter((c) => c.id !== activeCategory.id)] : categories).slice(0, 12);
 
   function pageHref(p: number) {
     const params = new URLSearchParams();
@@ -66,18 +67,25 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
               </>
             )}
           </nav>
-          <span className="eyebrow">{q ? "Search results" : "Wholesale catalogue"}</span>
-          <h1>
-            {activeCategory
-              ? activeCategory.name
-              : q
-                ? `Results for “${q}”`
-                : "767 products. 39 categories. One catalogue."}
-          </h1>
+          <span className="eyebrow">{q ? "Search results" : activeCategory ? "Category" : "Wholesale catalogue"}</span>
+          <div className="cat-hero-title">
+            {activeCategory?.image && (
+              <span className="cat-hero-thumb">
+                <Image src={activeCategory.image} alt="" fill sizes="44px" aria-hidden="true" />
+              </span>
+            )}
+            <h1>
+              {activeCategory
+                ? activeCategory.name
+                : q
+                  ? `Results for “${q}”`
+                  : "767 products. 39 categories. One catalogue."}
+            </h1>
+          </div>
           <p>
             {activeCategory
               ? activeCategory.description
-              : "Browse the complete ALL IN ONE wholesale catalogue. Filter by category, compare prices and MOQ, and order everything from one place."}
+              : "Browse the complete ALL IN ONE wholesale catalogue. Filter by category, compare prices and stock, and order everything from one place."}
           </p>
           <span className="page-hero-count">
             <PackageSearch size={15} /> {totalFound} {totalFound === 1 ? "product" : "products"} found
@@ -85,6 +93,24 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           </span>
         </div>
       </section>
+
+      <div className="container cat-strip-wrap">
+        <nav className="cat-scroll" aria-label="Browse categories">
+          <Link href={q ? `/catalogue?q=${encodeURIComponent(q)}` : "/catalogue"} className={`cat-pill ${!activeCategory ? "is-active" : ""}`}>
+            All
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              href={`/catalogue?category=${c.slug}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+              className={`cat-pill ${activeCategory?.id === c.id ? "is-active" : ""}`}
+              prefetch={false}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       <div className="container catalogue-layout">
         <aside className="sidebar" aria-label="Catalogue filters">
@@ -112,7 +138,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
                 </div>
                 <ArrowUpRight size={15} className="cat-arrow" />
               </Link>
-              {categories.map((c) => {
+              {sidebarCats.map((c) => {
                 const href = `/catalogue?category=${c.slug}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
                 return (
                   <Link key={c.id} href={href} className={`cat-nav-item ${activeCategory?.id === c.id ? "is-active" : ""}`} prefetch={false}>
@@ -121,12 +147,15 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
                     </span>
                     <div>
                       <strong>{c.name}</strong>
-                      <span>{c.product_count ?? 0} products</span>
+                      <span>{activeCategory?.id === c.id ? totalFound : (c.product_count ?? 0)} products</span>
                     </div>
                     <ArrowUpRight size={15} className="cat-arrow" />
                   </Link>
                 );
               })}
+              <Link href="/categories" className="cat-all-link">
+                View all {categories.length} categories <ArrowUpRight size={13} />
+              </Link>
             </nav>
           </div>
 
@@ -139,7 +168,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           </div>
         </aside>
 
-        <div>
+        <div className="catalogue-main">
           {q && (
             <div className="chips">
               <span className="filter-chip is-active">
@@ -154,7 +183,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           <div className="catalogue-toolbar">
             <p className="results-count">
               Showing <strong>{start}–{end}</strong> of <strong>{totalFound}</strong> products
-              {activeCategory ? ` in ${activeCategory.name}` : ""}
+              {activeCategory ? <span className="hide-sm-text"> in {activeCategory.name}</span> : ""}
             </p>
             <div className="toolbar-right">
               <label htmlFor="sort-select">Sort by</label>
