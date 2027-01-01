@@ -30,7 +30,7 @@ export default async function NewArrivalsPage() {
           <h1>New arrivals, marked NEW in the catalogue.</h1>
           <p>
             The latest products added to the ALL IN ONE wholesale range. Every item below is part of the catalogue, with its
-            price per piece and MOQ shown clearly.
+            price per piece and stock shown clearly.
           </p>
           <span className="page-hero-count">
             <Sparkles size={15} /> {products.length} new {products.length === 1 ? "product" : "products"} in the catalogue

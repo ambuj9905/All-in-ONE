@@ -12,7 +12,7 @@ function secureCookies(): boolean {
 export async function GET(req: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) {
-    return NextResponse.redirect(new URL("/login?error=google", req.url));
+    return NextResponse.redirect(new URL("/login", req.url));
   }
   const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
   const state = crypto.randomBytes(24).toString("hex");

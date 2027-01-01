@@ -12,9 +12,15 @@ export const metadata: Metadata = {
 export default async function VerifyOtpPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; purpose?: string }>;
+  searchParams: Promise<{ identifier?: string; email?: string; purpose?: string; message?: string }>;
 }) {
   const sp = await searchParams;
   const purpose = sp.purpose === "login" ? "login" : "signup";
-  return <VerifyOtpForm initialIdentifier={sp.email || ""} purpose={purpose} />;
+  return (
+    <VerifyOtpForm
+      initialIdentifier={sp.identifier || sp.email || ""}
+      purpose={purpose}
+      initialMessage={sp.message || ""}
+    />
+  );
 }

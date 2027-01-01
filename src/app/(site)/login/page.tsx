@@ -7,16 +7,21 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to your ALL IN ONE wholesale account with your email or mobile number.",
+  description: "Sign in to your ALL IN ONE wholesale account with an OTP on your email.",
 };
+
+function googleConfigured(): boolean {
+  return Boolean((process.env.GOOGLE_CLIENT_ID || "").trim() && (process.env.GOOGLE_CLIENT_SECRET || "").trim());
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await getCurrentUser();
   if (user) redirect(user.role === "admin" ? "/admin" : "/account");
   const sp = await searchParams;
+  const google = googleConfigured();
   const initialError =
-    sp.error === "google"
-      ? "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable it, or sign in with email/mobile below."
+    sp.error === "google" && google
+      ? "Google sign-in could not be completed. Please try again, or sign in with OTP below."
       : "";
-  return <LoginForm initialError={initialError} />;
+  return <LoginForm initialError={initialError} googleEnabled={google} />;
 }

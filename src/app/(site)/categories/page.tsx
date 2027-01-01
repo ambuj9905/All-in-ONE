@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Layers } from "lucide-react";
 import { getCategories } from "@/lib/queries";
+import CategoriesBrowser from "@/components/CategoriesBrowser";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +15,17 @@ export const metadata: Metadata = {
 export default async function CategoriesPage() {
   const categories = await getCategories();
   const total = categories.reduce((s, c) => s + (c.product_count ?? 0), 0);
+  const list = categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    image: c.image,
+    product_count: c.product_count ?? 0,
+  }));
 
   return (
-    <>
-      <section className="page-hero">
+    <div className="arte-cat-page">
+      <section className="arte-cat-hero">
         <div className="container">
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -27,28 +34,20 @@ export default async function CategoriesPage() {
           </nav>
           <span className="eyebrow">Shop by category</span>
           <h1>All categories</h1>
-          <p>{categories.length} categories · {total} wholesale products, each with a clear price and MOQ.</p>
+          <p>
+            {categories.length} categories · {total} wholesale products, each with a clear price per piece.
+          </p>
+          <span className="arte-cat-hero-count">
+            <Layers size={14} /> {categories.length} collections · order 1 piece or more
+          </span>
         </div>
       </section>
-      <section className="section">
+
+      <section className="arte-cat-list">
         <div className="container">
-          <div className="product-grid">
-            {categories.map((c) => (
-              <Link key={c.id} href={`/catalogue?category=${c.slug}`} className="category-card" prefetch={false}>
-                {c.image && (
-                  <span className="category-img">
-                    <Image src={c.image} alt={c.name} fill sizes="(max-width: 640px) 50vw, 240px" style={{ objectFit: "cover" }} />
-                  </span>
-                )}
-                <span className="category-body">
-                  <strong>{c.name}</strong>
-                  <span>{c.product_count ?? 0} products</span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <CategoriesBrowser categories={list} />
         </div>
       </section>
-    </>
+    </div>
   );
 }
