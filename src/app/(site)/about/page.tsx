@@ -15,7 +15,7 @@ const VALUES = [
   {
     icon: BadgeIndianRupee,
     title: "Honest pricing",
-    text: "One clear catalogue price and a visible MOQ on every product. No hidden costs, no surprise invoices — so you can price your goods with confidence.",
+    text: "One clear catalogue price on every product. No hidden costs, no surprise invoices — so you can price your goods with confidence.",
   },
   {
     icon: ShieldCheck,
@@ -35,7 +35,7 @@ const VALUES = [
   {
     icon: Leaf,
     title: "Less waste, better batches",
-    text: "We keep our range focused on the catalogue, pack orders carefully and show MOQs clearly so you order only what your shop can sell.",
+    text: "We keep our range focused on the catalogue, pack orders carefully and show stock clearly so you order only what your shop can sell.",
   },
   {
     icon: HeartHandshake,

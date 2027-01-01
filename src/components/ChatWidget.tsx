@@ -12,22 +12,22 @@ interface Msg {
 const QUICK = [
   { key: "pricing", label: "Wholesale pricing", icon: BadgeIndianRupee },
   { key: "order", label: "Track my order", icon: Truck },
-  { key: "moq", label: "MOQ & delivery", icon: ShoppingBag },
+  { key: "moq", label: "Delivery & stock", icon: ShoppingBag },
   { key: "human", label: "Talk to a human", icon: UserRound },
 ];
 
 function reply(key: string): string {
   switch (key) {
     case "pricing":
-      return "We keep wholesale prices visible on every product card, and the MOQ is listed beside each price. For large volumes (500+ pcs), our team can offer additional slab pricing — share the product name in an enquiry.";
+      return "Wholesale prices are visible on every product. You can order 1 piece or more, and stock is shown on the product page. For large volumes (500+ pcs), our team can offer slab pricing — share the product name in an enquiry.";
     case "order":
       return "Share your order number (it looks like AIO-20261226-9F3A2C) and our team will check the latest status for you. You can also open the Track Order page or see all your orders under My Account → Orders.";
     case "moq":
-      return "The MOQ is shown on every product page. Orders above ₹5,000 ship free; below that a flat ₹199 applies. We pack and dispatch your order after it is confirmed, and most orders arrive in 4–7 days after dispatch.";
+      return "You can order 1 piece or more, and the stock limit is shown on each product page. Orders above ₹5,000 ship free; below that a flat ₹199 applies. We pack and dispatch your order after it is confirmed, and most orders arrive in 4–7 days after dispatch.";
     case "human":
       return "Our team is here Mon–Sat, 10 AM–7 PM IST. Send your name, number and question below and we'll call or message you back within one working day.";
     default:
-      return "Thanks for your message! Ask me about pricing, MOQ, delivery or orders, or send an enquiry to our team.";
+      return "Thanks for your message! Ask me about pricing, stock, delivery or orders, or send an enquiry to our team.";
   }
 }
 

@@ -16,11 +16,10 @@ interface NavCategory {
 }
 
 const NAV = [
-  { label: "Home", href: "/" },
   { label: "Catalogue", href: "/catalogue", hasMenu: true },
   { label: "Categories", href: "/categories" },
   { label: "New Arrivals", href: "/new-arrivals" },
-  { label: "Services", href: "/services" },
+  { label: "How to Order", href: "/how-to-order" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -73,49 +72,32 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
   }
 
   return (
-    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <p>
-            <span className="topbar-dot" /> Wholesale pricing for retailers, resellers &amp; shop owners
-          </p>
-          <div className="topbar-links">
-            <a href={SITE.phoneHref}>
-              <Phone size={13} /> {SITE.phone}
-            </a>
-            <span className="topbar-sep">|</span>
-            <Link href="/how-to-order">How to Order</Link>
-            <span className="topbar-sep">|</span>
-            <Link href="/track-order">Track Order</Link>
-            <span className="topbar-sep hide-sm">|</span>
-            <Link href="/admin" className="hide-sm">
-              Admin
-            </Link>
-          </div>
-        </div>
-      </div>
-
+    <header className={`site-header arte-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="nav-wrap">
         <div className="container nav-inner">
-          <Logo />
+          <button type="button" className="icon-btn menu-btn nav-menu-left" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
+            <Menu size={21} />
+          </button>
+
+          <Logo light />
 
           <nav className="desktop-nav" aria-label="Main navigation">
             {NAV.map((item) =>
               item.hasMenu ? (
                 <div className="nav-item has-menu" key={item.href}>
                   <Link href={item.href} className={`nav-link ${isActive(item.href) ? "is-active" : ""}`}>
-                    {item.label} <ChevronDown size={14} />
+                    {item.label} <ChevronDown size={13} />
                   </Link>
                   <div className="nav-dropdown">
                     <div className="nav-dropdown-inner">
                       <span className="dropdown-label">Shop by category</span>
                       {categories.map((c) => (
                         <Link key={c.id} href={`/catalogue?category=${c.slug}`} className="dropdown-link" prefetch={false}>
-                          {c.name} <ArrowRight size={14} />
+                          {c.name} <ArrowRight size={13} />
                         </Link>
                       ))}
                       <Link href="/catalogue" className="dropdown-all">
-                        View full catalogue <ArrowRight size={14} />
+                        View full catalogue <ArrowRight size={13} />
                       </Link>
                     </div>
                   </div>
@@ -130,23 +112,22 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
 
           <div className="nav-actions">
             <button type="button" className="icon-btn" aria-label="Search products" onClick={() => setSearchOpen((v) => !v)}>
-              <Search size={20} />
+              <Search size={18} />
             </button>
-            <Link href="/account" className="icon-btn hide-sm" aria-label="My account">
-              <User size={20} />
+            <Link href="/account" className="icon-btn" aria-label="My account">
+              <User size={18} />
             </Link>
-            <ThemeToggle />
-            <Link href="/wishlist" className="icon-btn" aria-label={`Wishlist, ${wishlistCount} items`}>
-              <Heart size={20} />
+            <span className="hide-mobile">
+              <ThemeToggle />
+            </span>
+            <Link href="/wishlist" className="icon-btn hide-mobile" aria-label={`Wishlist, ${wishlistCount} items`}>
+              <Heart size={18} />
               {wishlistCount > 0 && <span className="count-badge">{wishlistCount}</span>}
             </Link>
             <Link href="/cart" className="icon-btn" aria-label={`Shopping cart, ${cartCount} items`}>
-              <ShoppingBag size={20} />
+              <ShoppingBag size={18} />
               {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
             </Link>
-            <button type="button" className="icon-btn menu-btn" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
-              <Menu size={22} />
-            </button>
           </div>
         </div>
 
@@ -154,7 +135,7 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
           <div className="search-panel">
             <div className="container">
               <form onSubmit={submitSearch} className="search-form">
-                <Search size={20} />
+                <Search size={17} />
                 <input
                   ref={searchInput}
                   value={query}
@@ -166,7 +147,7 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
                   Search
                 </button>
                 <button type="button" className="icon-btn" onClick={() => setSearchOpen(false)} aria-label="Close search">
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </form>
               <div className="search-suggestions">
@@ -188,17 +169,20 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
           <div className="drawer-head">
             <Logo />
             <button type="button" className="icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu">
-              <X size={22} />
+              <X size={21} />
             </button>
           </div>
           <form onSubmit={submitSearch} className="drawer-search">
-            <Search size={17} />
+            <Search size={16} />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products…" aria-label="Search products" />
           </form>
           <nav className="drawer-nav">
+            <Link href="/" className={isActive("/") ? "is-active" : ""}>
+              Home <ArrowRight size={15} />
+            </Link>
             {NAV.map((item) => (
               <Link key={item.href} href={item.href} className={isActive(item.href) ? "is-active" : ""}>
-                {item.label} <ArrowRight size={16} />
+                {item.label} <ArrowRight size={15} />
               </Link>
             ))}
             <Link href="/account">My Account</Link>
@@ -207,19 +191,9 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
             <Link href="/wishlist">Wishlist ({wishlistCount})</Link>
             <Link href="/cart">Cart ({cartCount})</Link>
           </nav>
-          <div className="drawer-cats">
-            <span className="dropdown-label">Shop by category</span>
-            <div className="drawer-cat-grid">
-              {categories.map((c) => (
-                <Link key={c.id} href={`/catalogue?category=${c.slug}`} prefetch={false}>
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </div>
           <div className="drawer-foot">
             <a href={SITE.phoneHref} className="btn btn-outline btn-sm">
-              <Phone size={15} /> {SITE.phone}
+              <Phone size={14} /> {SITE.phone}
             </a>
             <p>{SITE.hours}</p>
           </div>

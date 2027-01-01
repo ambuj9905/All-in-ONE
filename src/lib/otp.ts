@@ -94,27 +94,40 @@ export async function sendOtp(opts: {
   purpose: OtpPurpose;
   email?: string;
   phone?: string;
+  /** Try this channel first. If it fails, the other available channel is used. */
+  prefer?: "sms" | "email";
 }): Promise<OtpSendResult> {
   const now = Date.now();
+  const emailTarget = opts.email ? normalizeTarget("email", opts.email) : "";
+  const phoneTarget = opts.phone && isSmsEnabled() ? normalizeTarget("sms", opts.phone) : "";
   const channels: { channel: OtpChannel; target: string }[] = [];
-  if (opts.email) channels.push({ channel: "email", target: normalizeTarget("email", opts.email) });
-  if (opts.phone && isSmsEnabled()) channels.push({ channel: "sms", target: normalizeTarget("sms", opts.phone) });
+  if (opts.prefer === "sms") {
+    if (phoneTarget) channels.push({ channel: "sms", target: phoneTarget });
+    if (emailTarget) channels.push({ channel: "email", target: emailTarget });
+  } else {
+    if (emailTarget) channels.push({ channel: "email", target: emailTarget });
+    if (phoneTarget) channels.push({ channel: "sms", target: phoneTarget });
+  }
   if (channels.length === 0) {
-    return { ok: false, message: "No email address is available for this account." };
+    return {
+      ok: false,
+      message: "Mobile OTP is not available right now, and this account has no email. Please add an email or contact us on WhatsApp.",
+    };
   }
 
   // Rate limit: one code per target in RESEND_SECONDS.
-  const primary = channels[0];
-  const recent = await dbGet<{ created_at: string }>(
-    "SELECT created_at FROM otp_codes WHERE target = ? AND purpose = ? ORDER BY id DESC LIMIT 1",
-    primary.target,
-    opts.purpose
-  );
-  if (recent) {
-    const created = new Date(recent.created_at.includes("T") ? recent.created_at : recent.created_at.replace(" ", "T") + "Z").getTime();
-    const wait = RESEND_SECONDS - Math.floor((now - created) / 1000);
-    if (wait > 0) {
-      return { ok: false, message: `Please wait ${wait} seconds before asking for another code.`, retryAfter: wait };
+  for (const c of channels) {
+    const recent = await dbGet<{ created_at: string }>(
+      "SELECT created_at FROM otp_codes WHERE target = ? AND purpose = ? ORDER BY id DESC LIMIT 1",
+      c.target,
+      opts.purpose
+    );
+    if (recent) {
+      const created = new Date(recent.created_at.includes("T") ? recent.created_at : recent.created_at.replace(" ", "T") + "Z").getTime();
+      const wait = RESEND_SECONDS - Math.floor((now - created) / 1000);
+      if (wait > 0) {
+        return { ok: false, message: `Please wait ${wait} seconds, then ask for a new code.`, retryAfter: wait };
+      }
     }
   }
 
@@ -122,47 +135,52 @@ export async function sendOtp(opts: {
   const expires = new Date(now + OTP_MINUTES * 60 * 1000).toISOString();
 
   let sentChannel: OtpChannel | null = null;
-  if (opts.email) {
-    const okEmail = await sendOtpEmail(normalizeTarget("email", opts.email), code, opts.purpose);
-    if (okEmail) sentChannel = "email";
-  }
-  if (!sentChannel && opts.phone && isSmsEnabled()) {
-    const okSms = await sendSms(opts.phone, code);
-    if (okSms) sentChannel = "sms";
+  for (const c of channels) {
+    if (c.channel === "email") {
+      const okEmail = await sendOtpEmail(emailTarget, code, opts.purpose);
+      if (okEmail) {
+        sentChannel = "email";
+        break;
+      }
+    } else if (phoneTarget) {
+      const okSms = await sendSms(phoneTarget, code);
+      if (okSms) {
+        sentChannel = "sms";
+        break;
+      }
+    }
   }
   if (!sentChannel) {
     return {
       ok: false,
-      message: "We could not send the code right now. Please try again in a minute or contact us on WhatsApp.",
+      message: "We could not send the code. Please try again in a minute or use email OTP.",
     };
   }
 
-  const row = await dbRun(
+  const target = sentChannel === "email" ? emailTarget : phoneTarget;
+  await dbRun(
     "INSERT INTO otp_codes (user_id, channel, target, purpose, code_hash, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
     opts.userId ?? null,
     sentChannel,
-    normalizeTarget(sentChannel, sentChannel === "email" ? opts.email! : opts.phone!),
+    target,
     opts.purpose,
-    hashOtp(normalizeTarget(sentChannel, sentChannel === "email" ? opts.email! : opts.phone!), code),
+    hashOtp(target, code),
     expires
   );
-  if (sentChannel === "email" && opts.phone && !isSmsEnabled()) {
-    return {
-      ok: true,
-      channel: "email",
-      message: `We emailed a 6-digit code to ${opts.email}. Mobile SMS is not enabled yet, so use the email code.`,
-    };
-  }
+  const viaSms = sentChannel === "sms";
   return {
     ok: true,
     channel: sentChannel,
-    message: sentChannel === "email" ? `We emailed a 6-digit code to ${opts.email}.` : `We sent a 6-digit code by SMS to ${opts.phone}.`,
+    message: viaSms
+      ? `We sent a 6-digit code to your mobile number ending ${phoneTarget.slice(-4)}.`
+      : `We emailed a 6-digit code to ${emailTarget}.`,
   };
 }
 
 export interface OtpVerifyResult {
   ok: boolean;
   userId?: number;
+  channel?: OtpChannel;
   message: string;
 }
 
@@ -195,7 +213,7 @@ export async function verifyOtp(opts: {
     if (!row) continue;
     if (new Date(row.expires_at).getTime() < Date.now()) {
       await dbRun("UPDATE otp_codes SET used = 1 WHERE id = ?", row.id);
-      return { ok: false, message: "This code has expired. Please ask for a new code." };
+      return { ok: false, message: "This code is expired. Please ask for a new code." };
     }
     if (Number(row.attempts) >= MAX_ATTEMPTS) {
       await dbRun("UPDATE otp_codes SET used = 1 WHERE id = ?", row.id);
@@ -203,12 +221,12 @@ export async function verifyOtp(opts: {
     }
     if (row.code_hash === hashOtp(t.target, code)) {
       await dbRun("UPDATE otp_codes SET used = 1 WHERE id = ?", row.id);
-      return { ok: true, userId: row.user_id === null ? undefined : Number(row.user_id), message: "Code verified." };
+      return { ok: true, userId: row.user_id === null ? undefined : Number(row.user_id), channel: t.channel, message: "Code verified." };
     }
     await dbRun("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?", row.id);
-    return { ok: false, message: "The code is not correct. Please check and try again." };
+    return { ok: false, message: "Wrong code. Please check and try again." };
   }
-  return { ok: false, message: "No active code found. Please ask for a new code." };
+  return { ok: false, message: "No code found. Please ask for a new code." };
 }
 
 /** Blocks OTP verification for a user's pending session helper: nothing extra needed. */
