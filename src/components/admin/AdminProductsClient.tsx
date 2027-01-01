@@ -88,7 +88,6 @@ export default function AdminProductsClient({ products }: { products: Product[] 
                   <th>Product</th>
                   <th>Category</th>
                   <th>Price (catalogue)</th>
-                  <th>MOQ</th>
                   <th>Flags</th>
                   <th>Stock</th>
                   <th style={{ textAlign: "right" }}>Actions</th>
@@ -116,7 +115,6 @@ export default function AdminProductsClient({ products }: { products: Product[] 
                         {p.mrp > p.price ? `MRP ${formatINR(p.mrp)}` : p.price_max > p.price ? "Variant price range" : "Single price"}
                       </div>
                     </td>
-                    <td>{p.moq} pcs</td>
                     <td>
                       <div className="table-flags">
                         {p.badge && <span className="badge badge-orange">{p.badge}</span>}

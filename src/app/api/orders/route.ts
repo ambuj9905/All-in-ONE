@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     return fail("Online payment is not enabled yet. Please choose another payment method.");
   }
   if (customerName.length < 2) return fail("Please enter the contact name.");
-  if (!isValidEmail(email)) return fail("Please enter a valid email address.");
+  if (email && !isValidEmail(email)) return fail("Please enter a valid email address, or leave it blank.");
   if (!isValidPhone(phone)) return fail("Please enter a valid phone number.");
   if (address.length < 8) return fail("Please enter the full delivery address.");
   if (city.length < 2 || state.length < 2) return fail("Please enter your city and state.");
@@ -65,12 +65,11 @@ export async function POST(req: Request) {
 
   const resolved: { id: number; name: string; price: number; quantity: number; image: string }[] = [];
   for (const item of items) {
-    const p = await dbGet<{ id: number; name: string; price: number; images: string; moq: number; stock: number | null }>(
-      "SELECT id, name, price, images, moq, stock FROM products WHERE id = ? AND in_stock = 1",
+    const p = await dbGet<{ id: number; name: string; price: number; images: string; stock: number | null }>(
+      "SELECT id, name, price, images, stock FROM products WHERE id = ? AND in_stock = 1",
       item.id
     );
     if (!p) return fail("One of the products in your cart is no longer available.");
-    if (item.quantity < Number(p.moq)) return fail(`Minimum order for ${p.name} is ${p.moq} pcs.`);
     if (p.stock !== null && item.quantity > Number(p.stock)) return fail(`Only ${Math.max(0, Number(p.stock))} pcs of ${p.name} are in stock.`);
     let image = "";
     try {

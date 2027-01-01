@@ -54,7 +54,7 @@ export default function TermsPage() {
         <h2>4. Products, prices and availability</h2>
         <ul>
           <li>All prices are wholesale prices in Indian Rupees (INR) and are per piece unless stated otherwise.</li>
-          <li>Prices, MOQs and offers can change without prior notice. The price shown when you place an order applies to that order, subject to confirmation.</li>
+          <li>Prices, stock and offers can change without prior notice. The price shown when you place an order applies to that order, subject to confirmation.</li>
           <li>Product photographs are for representation. Slight colour, shade or finish variation can occur between batches, screens and lighting conditions.</li>
           <li>All products are subject to stock availability. If an item cannot be supplied, we will inform you and offer a replacement, credit or refund for that item.</li>
         </ul>

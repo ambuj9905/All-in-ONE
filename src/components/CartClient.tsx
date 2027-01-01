@@ -28,6 +28,7 @@ export default function CartClient() {
     );
   }
 
+  const hasZeroQty = cart.some((i) => i.quantity < 1);
   const shipping = cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT;
   const total = cartSubtotal + shipping;
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotal);
@@ -48,23 +49,24 @@ export default function CartClient() {
                   <Link href={`/product/${item.slug}`}>{item.name}</Link>
                 </h3>
                 <p className="cart-item-meta">
-                  {formatINR(item.price)} / pc · MOQ {item.moq} pcs
+                  {formatINR(item.price)} / pc
                 </p>
                 <div className="cart-item-controls">
                   <div className="qty-stepper" aria-label={`Quantity for ${item.name}`}>
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.id, Math.max(item.moq || 1, item.quantity - 1))}
+                      onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))}
                       aria-label={`Decrease quantity of ${item.name}`}
                     >
                       <Minus size={14} />
                     </button>
                     <input
                       type="number"
-                      min={1}
+                      min={0}
+                      inputMode="numeric"
                       value={item.quantity}
                       onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
-                      onBlur={() => updateQuantity(item.id, Math.max(item.moq || 1, item.quantity))}
+                      onBlur={() => updateQuantity(item.id, item.quantity)}
                       aria-label={`Quantity of ${item.name} in pieces`}
                     />
                     <button
@@ -137,9 +139,18 @@ export default function CartClient() {
           </span>
           <span>{formatINR(total)}</span>
         </div>
-        <Link href="/checkout" className="btn btn-primary btn-lg btn-block">
-          Proceed to Checkout <ArrowRight size={17} />
-        </Link>
+        {hasZeroQty ? (
+          <>
+            <button type="button" className="btn btn-primary btn-block" disabled>
+              Proceed to Checkout <ArrowRight size={17} />
+            </button>
+            <p className="form-note" style={{ marginTop: 8 }}>Enter 1 or more pieces for every item to continue.</p>
+          </>
+        ) : (
+          <Link href="/checkout" className="btn btn-primary btn-lg btn-block">
+            Proceed to Checkout <ArrowRight size={17} />
+          </Link>
+        )}
         <div className="summary-perks">
           <p>
             <Truck size={15} /> Dispatch after order confirmation

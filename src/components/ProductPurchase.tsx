@@ -11,12 +11,20 @@ import EnquiryModal from "./EnquiryModal";
 export default function ProductPurchase({ product }: { product: Product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
   const [active, setActive] = useState(0);
-  const [qty, setQty] = useState(product.moq || 1);
+  const [qtyInput, setQtyInput] = useState("0");
   const [enquire, setEnquire] = useState(false);
   const images = product.images.length > 0 ? product.images : [""];
   const wished = isWishlisted(product.id);
-  const qtyCount = Math.max(1, Math.floor(qty) || 1);
+  const qtyCount = Math.max(0, Math.floor(Number(qtyInput)) || 0);
   const hasRange = product.price_max > product.price;
+  const stockLeft = typeof product.stock === "number" ? Math.max(0, product.stock) : null;
+  const overStock = stockLeft !== null && qtyCount > stockLeft;
+  const soldOut = !product.in_stock || stockLeft === 0;
+  const canAdd = !soldOut && qtyCount > 0 && !overStock;
+
+  function setQty(n: number) {
+    setQtyInput(String(Math.max(0, Math.min(100000, Math.floor(n) || 0))));
+  }
 
   return (
     <>
@@ -64,22 +72,27 @@ export default function ProductPurchase({ product }: { product: Product }) {
           <div className="pdp-price-box">
             <span className="price">{formatPriceRange(product.price, product.price_max)}</span>
             {hasRange && <span className="pdp-save">Variant price range</span>}
-            <span className="pdp-tax">Wholesale price per piece · MOQ {product.moq} pcs (1 carton) · GST invoice available</span>
+            <span className="pdp-tax">
+              Wholesale price per piece · Order 1 piece or more · GST invoice available
+              {stockLeft !== null ? ` · ${stockLeft} pcs in stock` : ""}
+            </span>
           </div>
 
           <div className="pdp-buy-row">
             <div className="qty-stepper" aria-label="Quantity">
-              <button type="button" onClick={() => setQty(Math.max(product.moq || 1, qtyCount - (product.moq || 1)))} aria-label="Decrease quantity">
+              <button type="button" onClick={() => setQty(qtyCount - 1)} aria-label="Decrease quantity" disabled={qtyCount <= 0}>
                 <Minus size={15} />
               </button>
               <input
                 type="number"
-                min={1}
-                value={qty}
-                onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value)) || 1))}
+                min={0}
+                inputMode="numeric"
+                value={qtyInput}
+                onChange={(e) => setQtyInput(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                onBlur={() => setQty(qtyCount)}
                 aria-label="Quantity in pieces"
               />
-              <button type="button" onClick={() => setQty(qtyCount + product.moq || qtyCount + 1)} aria-label="Increase quantity">
+              <button type="button" onClick={() => setQty(qtyCount + 1)} aria-label="Increase quantity">
                 <Plus size={15} />
               </button>
             </div>
@@ -87,21 +100,23 @@ export default function ProductPurchase({ product }: { product: Product }) {
               type="button"
               className="btn btn-primary btn-lg"
               onClick={() => addToCart(product, qtyCount)}
-              disabled={!product.in_stock}
+              disabled={!canAdd}
             >
-              <ShoppingBag size={18} /> {product.in_stock ? "Add to Cart" : "Out of Stock"}
+              <ShoppingBag size={17} /> {soldOut ? "Out of Stock" : overStock ? "Above stock" : qtyCount < 1 ? "Enter quantity" : "Add to Cart"}
             </button>
           </div>
+          {overStock && <p className="form-error" style={{ marginBottom: 10 }}>Only {stockLeft} pcs in stock.</p>}
+          {qtyCount < 1 && !soldOut && <p className="form-note" style={{ marginBottom: 10 }}>Enter 1 or more pieces to add this product.</p>}
 
           <div className="pdp-secondary-actions">
-            <button type="button" className="btn btn-outline" onClick={() => setEnquire(true)}>
-              <MessageSquareText size={17} /> Enquire Now
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEnquire(true)}>
+              <MessageSquareText size={15} /> Enquire Now
             </button>
-            <button type="button" className={`btn btn-ghost ${wished ? "is-wished" : ""}`} onClick={() => toggleWishlist(product)}>
-              <Heart size={17} fill={wished ? "currentColor" : "none"} /> {wished ? "Saved to Wishlist" : "Add to Wishlist"}
+            <button type="button" className={`btn btn-ghost btn-sm ${wished ? "is-wished" : ""}`} onClick={() => toggleWishlist(product)}>
+              <Heart size={15} fill={wished ? "currentColor" : "none"} /> {wished ? "Saved to Wishlist" : "Add to Wishlist"}
             </button>
           </div>
-          <p className="form-note" style={{ marginBottom: 20 }}>
+          <p className="form-note" style={{ marginBottom: 16 }}>
             Total for {qtyCount} pcs: <strong style={{ color: "var(--brown)" }}>{formatINR(qtyCount * product.price)}</strong> before
             shipping{hasRange ? " (at the starting catalogue price; the exact variant price is confirmed by our team)" : ""}. You can adjust
             quantities in the cart. Need a custom mix? Add a note at checkout.
@@ -109,28 +124,28 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
           <div className="pdp-perks">
             <div className="pdp-perk">
-              <BadgeCheck size={18} />
+              <BadgeCheck size={16} />
               <div>
                 <strong>Checked before dispatch</strong>
                 <span>Every order is packed and checked by our team</span>
               </div>
             </div>
             <div className="pdp-perk">
-              <Truck size={18} />
+              <Truck size={16} />
               <div>
                 <strong>Quick dispatch</strong>
                 <span>Free shipping on orders above ₹5,000</span>
               </div>
             </div>
             <div className="pdp-perk">
-              <IndianRupee size={18} />
+              <IndianRupee size={16} />
               <div>
                 <strong>GST invoice</strong>
                 <span>Input credit for registered businesses</span>
               </div>
             </div>
             <div className="pdp-perk">
-              <PackageCheck size={18} />
+              <PackageCheck size={16} />
               <div>
                 <strong>Careful packing</strong>
                 <span>Packed to protect your goods in transit</span>
