@@ -47,7 +47,7 @@ function adminRecipients(): string[] {
     .filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s));
 }
 
-async function sendMail(input: { to: string[]; subject: string; html: string; text: string }): Promise<boolean> {
+export async function sendEmail(input: { to: string[]; subject: string; html: string; text: string }): Promise<boolean> {
   const resendKey = (process.env.RESEND_API_KEY || "").trim();
   const brevoKey = (process.env.BREVO_API_KEY || "").trim();
   if (input.to.length === 0 || (!resendKey && !brevoKey)) return false;
@@ -414,7 +414,7 @@ async function sendAdminAlertOnce(orderId: number, baseUrl: string): Promise<boo
   if (!order) return false;
   if (!(await claimEmailSlot(orderId, "admin_alert_at"))) return false;
   const subject = `New order ${order.order_number} — ${formatINR(order.total)} (${paymentStatusLabel(order)})`;
-  const ok = await sendMail({
+  const ok = await sendEmail({
     to,
     subject,
     html: adminAlertHtml(order, baseUrl),
@@ -434,7 +434,7 @@ async function sendConfirmationOnce(orderId: number, baseUrl: string): Promise<b
   const subject = paid
     ? `Payment received — order ${order.order_number} confirmed | ALL IN ONE`
     : `Order ${order.order_number} confirmed | ALL IN ONE`;
-  const ok = await sendMail({
+  const ok = await sendEmail({
     to: [order.email],
     subject,
     html: confirmationHtml(order, baseUrl),
@@ -490,7 +490,7 @@ export async function notifyOrderShipped(orderId: number, baseUrl?: string): Pro
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) return;
   const base = resolveBaseUrl(baseUrl);
   if (!(await claimEmailSlot(orderId, "shipped_email_at"))) return;
-  const ok = await sendMail({
+  const ok = await sendEmail({
     to: [order.email],
     subject: `Your order ${order.order_number} has been shipped | ALL IN ONE`,
     html: shippedHtml(order, base),

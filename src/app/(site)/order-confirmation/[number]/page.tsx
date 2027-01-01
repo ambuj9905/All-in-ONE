@@ -1,3 +1,5 @@
+import OrderGate from "@/components/OrderGate";
+import { canViewOrder } from "@/lib/order-access";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,10 +18,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function OrderConfirmationPage({ params }: { params: Promise<{ number: string }> }) {
+export default async function OrderConfirmationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ number: string }>;
+  searchParams: Promise<{ phone?: string }>;
+}) {
   const { number } = await params;
+  const { phone } = await searchParams;
   const order = await getOrderByNumber(number);
   if (!order) notFound();
+  if (!(await canViewOrder(order, phone))) return <OrderGate failed={Boolean(phone)} />;
 
   const paid = order.payment_status === "paid";
   const onlinePending =

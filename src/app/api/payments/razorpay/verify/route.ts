@@ -36,8 +36,8 @@ export async function POST(req: Request) {
   }
 
   const order = await dbGet<OrderRow>(
-    "SELECT id, order_number, total, payment_status, status FROM orders WHERE razorpay_order_id = ?",
-    orderId
+    "SELECT id, order_number, total, payment_status, status FROM orders WHERE razorpay_order_id = ? OR id = (SELECT order_id FROM payment_attempts WHERE razorpay_order_id = ?)",
+    orderId, orderId
   );
   if (!order) return fail("Order not found for this payment.", 404);
   if (order.payment_status === "paid") return ok({ order_number: order.order_number, paid: true });

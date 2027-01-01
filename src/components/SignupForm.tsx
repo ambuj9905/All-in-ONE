@@ -35,9 +35,8 @@ export default function SignupForm() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Could not create your account.");
-      toast(`Welcome to ALL IN ONE, ${data.user.name.split(" ")[0]}!`);
-      router.push("/account");
-      router.refresh();
+      toast(data.otp_sent ? "Account created. Enter the code we emailed you." : "Account created.");
+      router.push(`/verify-otp?email=${encodeURIComponent(form.email.trim().toLowerCase())}&purpose=signup`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create your account.");
     } finally {
@@ -106,6 +105,7 @@ export default function SignupForm() {
           </label>
         </div>
         <p className="form-note">Use at least 8 characters with one letter and one number.</p>
+        <p className="form-note">We will email you a 6-digit code to verify your account.</p>
         <label style={{ display: "flex", gap: 9, alignItems: "flex-start", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.55 }}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3, accentColor: "var(--orange)" }} />
           <span>

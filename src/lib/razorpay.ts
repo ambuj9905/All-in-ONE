@@ -97,6 +97,15 @@ export async function captureRazorpayPayment(paymentId: string, amountPaise: num
   });
 }
 
+export async function refundRazorpayPayment(paymentId: string, amountPaise: number): Promise<void> {
+  const keys = getRazorpayKeys();
+  if (!keys) throw new Error("Online payment is not configured yet.");
+  await razorpayRequest(`/v1/payments/${encodeURIComponent(paymentId)}/refund`, keys, {
+    method: "POST",
+    body: JSON.stringify({ amount: amountPaise }),
+  });
+}
+
 function safeEqualHex(expected: string, received: string): boolean {
   const a = Buffer.from(expected, "utf8");
   const b = Buffer.from(received, "utf8");

@@ -18,6 +18,7 @@ export default function ProductForm({ product, categories }: { product?: Product
     price_max: product?.price_max ?? 0,
     mrp: product?.mrp ?? 0,
     moq: product?.moq ?? 1,
+    stock: String(product?.stock ?? ""),
     badge: product?.badge ?? "",
     is_new: Boolean(product?.is_new),
     is_featured: Boolean(product?.is_featured),
@@ -232,6 +233,10 @@ export default function ProductForm({ product, categories }: { product?: Product
               <label className="field">
                 <span>MOQ (pieces) *</span>
                 <input required type="number" min="1" step="1" value={form.moq} onChange={(e) => setForm({ ...form, moq: Number(e.target.value) })} />
+              </label>
+              <label className="field">
+                <span>Stock (pieces)</span>
+                <input type="number" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Empty = no limit" />
               </label>
               <label className="field">
                 <span>MRP (₹, optional)</span>

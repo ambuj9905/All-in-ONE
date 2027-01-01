@@ -1,27 +1,27 @@
+import { tooMany } from "@/lib/rate-limit";
 import { dbGet, dbRun } from "@/lib/db";
 import { fail, ok, readJson, str } from "@/lib/api";
 import { hashToken, isValidEmail, newToken } from "@/lib/auth";
+import { isEmailEnabled, sendEmail } from "@/lib/email";
+import { SITE } from "@/lib/settings";
 
 const GENERIC_MESSAGE = "If an account matches those details, a password reset link has been sent to the registered email address.";
-
-function isLocalHost(host: string): boolean {
-  return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
-}
 
 export async function POST(req: Request) {
   const body = await readJson(req);
   const identifier = str(body.identifier, 160).toLowerCase();
   if (!identifier) return fail("Enter your registered email address or mobile number.");
+  if (await tooMany(req, "forgot", identifier)) return fail("Too many attempts. Please try again after 15 minutes.", 429);
 
-  let user: { id: number; email: string } | undefined;
+  let user: { id: number; email: string; name: string } | undefined;
   if (identifier.includes("@")) {
     if (!isValidEmail(identifier)) return fail("Enter a valid email address.");
-    user = await dbGet<{ id: number; email: string }>("SELECT id, email FROM users WHERE email = ?", identifier);
+    user = await dbGet<{ id: number; email: string; name: string }>("SELECT id, email, name FROM users WHERE email = ?", identifier);
   } else {
     const digits = identifier.replace(/\D/g, "");
     if (digits.length < 10) return fail("Enter a valid email address or 10-digit mobile number.");
-    user = await dbGet<{ id: number; email: string }>(
-      `SELECT id, email FROM users WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')',''),'+','') LIKE ?`,
+    user = await dbGet<{ id: number; email: string; name: string }>(
+      `SELECT id, email, name FROM users WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')',''),'+','') LIKE ?`,
       `%${digits.slice(-10)}`
     );
   }
@@ -35,29 +35,25 @@ export async function POST(req: Request) {
   await dbRun("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)", user.id, hashToken(token), expires);
   const resetUrl = `/reset-password?token=${token}`;
 
-  // Demo/local mode shows the link directly (no email provider connected).
-  // Production sends it by email through Resend when RESEND_API_KEY is set.
-  const demoLinks = process.env.DEMO_RESET_LINKS === "true" || isLocalHost(req.headers.get("host") || "");
-  const apiKey = process.env.RESEND_API_KEY;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
+  const demoLinks = process.env.DEMO_RESET_LINKS === "true";
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NODE_ENV === "production" ? "https://all-in-one-wholesale-3d1635.freebuff.site" : new URL(req.url).origin)).replace(/\/$/, "");
   let emailed = false;
 
-  if (apiKey) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "ALL IN ONE <onboarding@resend.dev>",
-          to: [user.email],
-          subject: "Reset your ALL IN ONE password",
-          text: `Hello,\n\nUse this link to set a new ALL IN ONE password. It expires in 60 minutes and works once:\n\n${siteUrl}${resetUrl}\n\nIf you did not ask for this, you can ignore this email.`,
-        }),
-      });
-      emailed = res.ok;
-    } catch {
-      emailed = false;
-    }
+  if (isEmailEnabled()) {
+    emailed = await sendEmail({
+      to: [user.email],
+      subject: "Reset your ALL IN ONE password",
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#fff;border:1px solid #eee6d8;border-radius:14px;">
+        <h1 style="font-size:20px;color:#3d2b1f;margin:0 0 10px;">Reset your password</h1>
+        <p style="font-size:14.5px;color:#5c4738;line-height:1.6;">Hello ${user.name.split(" ")[0] || "there"},</p>
+        <p style="font-size:14.5px;color:#5c4738;line-height:1.6;">Use this link to set a new ALL IN ONE password. It expires in 60 minutes and works once:</p>
+        <p style="margin:18px 0;"><a href="${siteUrl}${resetUrl}" style="display:inline-block;background:#dd6428;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700;">Set a new password</a></p>
+        <p style="font-size:13px;color:#8a6f58;line-height:1.6;">If you did not ask for this, you can ignore this email. Your password will not change.</p>
+        <p style="font-size:13px;color:#8a6f58;margin-top:18px;">ALL IN ONE Wholesale Co. · ${SITE.phone} · ${SITE.email}</p>
+      </div>`,
+      text: `Hello,\n\nUse this link to set a new ALL IN ONE password. It expires in 60 minutes and works once:\n\n${siteUrl}${resetUrl}\n\nIf you did not ask for this, you can ignore this email.\n\nALL IN ONE Wholesale Co. · ${SITE.phone} · ${SITE.email}`,
+    });
   }
 
   if (demoLinks && !emailed) {

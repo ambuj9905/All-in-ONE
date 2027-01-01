@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://all-in-one-wholesale-3d1635.freebuff.site").replace(/\/$/, "");
+
 export default function robots(): MetadataRoute.Robots {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/account", "/cart", "/checkout", "/order-confirmation", "/api/"],
+        disallow: ["/admin", "/api/", "/account", "/checkout", "/cart", "/verify-otp", "/reset-password", "/forgot-password", "/order-confirmation/", "/invoice/"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: `${BASE}/sitemap.xml`,
+    host: BASE,
   };
 }

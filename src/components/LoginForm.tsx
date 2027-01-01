@@ -3,20 +3,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, MailCheck } from "lucide-react";
 import AuthShell from "./AuthShell";
 import { useStore } from "./StoreProvider";
 
 export default function LoginForm({ initialError = "" }: { initialError?: string }) {
   const router = useRouter();
   const { toast } = useStore();
+  const [mode, setMode] = useState<"password" | "otp">("password");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
+  // OTP mode
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpIdentifier, setOtpIdentifier] = useState("");
+  const [code, setCode] = useState("");
+  const [info, setInfo] = useState("");
 
-  async function submit(e: React.FormEvent) {
+  async function submitPassword(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
@@ -24,7 +31,7 @@ export default function LoginForm({ initialError = "" }: { initialError?: string
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({ identifier, password, remember }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Sign in failed.");
@@ -38,6 +45,52 @@ export default function LoginForm({ initialError = "" }: { initialError?: string
     }
   }
 
+  async function sendCode(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setInfo("");
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, purpose: "login" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Could not send the code.");
+      setOtpIdentifier(identifier.trim().toLowerCase());
+      setOtpSent(true);
+      setInfo(data.message || "We sent you a 6-digit code.");
+      toast("Code sent.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: otpIdentifier, code, purpose: "login", remember }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Could not verify the code.");
+      toast(`Welcome back, ${data.user.name.split(" ")[0]}!`);
+      router.push(data.user.role === "admin" ? "/admin" : "/account");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not verify the code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <AuthShell
       title="Welcome back to ALL IN ONE."
@@ -46,49 +99,141 @@ export default function LoginForm({ initialError = "" }: { initialError?: string
       image="/images/catalogue/1200-ml-tumbler.webp"
     >
       <h1>Sign in</h1>
-      <p>Use your email address or registered mobile number.</p>
+      <p>Use your password, or get a one-time code on your email or mobile.</p>
+      <div className="auth-tabs" role="tablist" aria-label="Sign in method" style={{ display: "flex", gap: 8, margin: "4px 0 16px" }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "password"}
+          className={`btn btn-sm ${mode === "password" ? "btn-primary" : "btn-outline"}`}
+          onClick={() => {
+            setMode("password");
+            setError("");
+          }}
+        >
+          Password
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "otp"}
+          className={`btn btn-sm ${mode === "otp" ? "btn-primary" : "btn-outline"}`}
+          onClick={() => {
+            setMode("otp");
+            setError("");
+          }}
+        >
+          OTP on email / mobile
+        </button>
+      </div>
       {initialError && <p className="form-error" style={{ marginBottom: 14 }}>{initialError}</p>}
-      <form className="auth-form" onSubmit={submit}>
-        <label className="field">
-          <span>Email or mobile number</span>
-          <input
-            required
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="you@business.com or 91628 19305"
-            autoComplete="username"
-          />
-        </label>
-        <label className="field">
-          <span>Password</span>
-          <span style={{ position: "relative", display: "block" }}>
+
+      {mode === "password" && (
+        <form className="auth-form" onSubmit={submitPassword}>
+          <label className="field">
+            <span>Email or mobile number</span>
             <input
               required
-              type={show ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              style={{ paddingRight: 46 }}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="you@business.com or 91628 19305"
+              autoComplete="username"
             />
-            <button
-              type="button"
-              onClick={() => setShow((v) => !v)}
-              aria-label={show ? "Hide password" : "Show password"}
-              style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "var(--muted)" }}
-            >
-              {show ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </span>
-        </label>
-        <div className="auth-row">
-          <Link href="/forgot-password">Forgot password?</Link>
-        </div>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"} <ArrowRight size={17} />
-        </button>
-      </form>
+          </label>
+          <label className="field">
+            <span>Password</span>
+            <span style={{ position: "relative", display: "block" }}>
+              <input
+                required
+                type={show ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                style={{ paddingRight: 46 }}
+              />
+              <button
+                type="button"
+                onClick={() => setShow((v) => !v)}
+                aria-label={show ? "Hide password" : "Show password"}
+                style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "var(--muted)" }}
+              >
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </span>
+          </label>
+          <div className="auth-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "var(--muted)" }}>
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} style={{ accentColor: "var(--orange)" }} />
+              Remember me for 30 days
+            </label>
+            <Link href="/forgot-password">Forgot password?</Link>
+          </div>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"} <ArrowRight size={17} />
+          </button>
+        </form>
+      )}
+
+      {mode === "otp" && !otpSent && (
+        <form className="auth-form" onSubmit={sendCode}>
+          <label className="field">
+            <span>Email or mobile number</span>
+            <input
+              required
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="you@business.com or 91628 19305"
+              autoComplete="username"
+            />
+          </label>
+          <p className="form-note">We will send a 6-digit code. It works for 10 minutes and only once.</p>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>
+            <MailCheck size={17} /> {busy ? "Sending…" : "Send code"}
+          </button>
+        </form>
+      )}
+
+      {mode === "otp" && otpSent && (
+        <form className="auth-form" onSubmit={verifyCode}>
+          {info && <p className="form-success">{info}</p>}
+          <label className="field">
+            <span>6-digit code sent to {otpIdentifier}</span>
+            <input
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="••••••"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              style={{ letterSpacing: 8, fontSize: 20, fontWeight: 700 }}
+            />
+          </label>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "var(--muted)" }}>
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} style={{ accentColor: "var(--orange)" }} />
+            Remember me for 30 days
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy || code.length !== 6}>
+            {busy ? "Checking…" : "Verify & sign in"} <ArrowRight size={17} />
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-block"
+            onClick={() => {
+              setOtpSent(false);
+              setCode("");
+              setError("");
+              setInfo("");
+            }}
+          >
+            Use a different email or mobile
+          </button>
+        </form>
+      )}
+
       <div className="divider">or continue with</div>
       <a href="/api/auth/google" className="google-btn">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -101,9 +246,6 @@ export default function LoginForm({ initialError = "" }: { initialError?: string
       </a>
       <p className="auth-switch">
         New to ALL IN ONE? <Link href="/signup">Create a wholesale account</Link>
-      </p>
-      <p className="auth-switch">
-        You can sign in with your email or mobile number.
       </p>
     </AuthShell>
   );

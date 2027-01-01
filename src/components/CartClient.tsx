@@ -54,7 +54,7 @@ export default function CartClient() {
                   <div className="qty-stepper" aria-label={`Quantity for ${item.name}`}>
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                      onClick={() => updateQuantity(item.id, Math.max(item.moq || 1, item.quantity - 1))}
                       aria-label={`Decrease quantity of ${item.name}`}
                     >
                       <Minus size={14} />
@@ -64,6 +64,7 @@ export default function CartClient() {
                       min={1}
                       value={item.quantity}
                       onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
+                      onBlur={() => updateQuantity(item.id, Math.max(item.moq || 1, item.quantity))}
                       aria-label={`Quantity of ${item.name} in pieces`}
                     />
                     <button

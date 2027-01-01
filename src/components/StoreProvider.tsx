@@ -76,7 +76,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (product: Product, quantity?: number, silent = false) => {
-      const qty = Math.max(1, Math.floor(quantity ?? product.moq ?? 1));
+      const qty = Math.max(product.moq || 1, Math.floor(quantity ?? product.moq ?? 1));
       setCart((prev) => {
         const existing = prev.find((i) => i.id === product.id);
         if (existing) {

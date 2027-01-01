@@ -5,7 +5,11 @@ import { ChevronRight, ArrowRight } from "lucide-react";
 import ProductPurchase from "@/components/ProductPurchase";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
+import ReviewSection from "@/components/ReviewSection";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
+import { getCurrentUser } from "@/lib/auth";
+import { getApprovedReviews, getReviewStats } from "@/lib/community";
+import { dbGet } from "@/lib/db";
 import { formatPriceRange } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +36,13 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product, 4);
+  const [related, user, reviews, stats] = await Promise.all([
+    getRelatedProducts(product, 4),
+    getCurrentUser(),
+    getApprovedReviews(product.id),
+    getReviewStats(product.id),
+  ]);
+  const alreadyReviewed = user ? Boolean(await dbGet("SELECT id FROM reviews WHERE product_id = ? AND user_id = ?", product.id, user.id)) : false;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -122,6 +132,15 @@ export default async function ProductPage({ params }: { params: Params }) {
               </div>
             </div>
           </div>
+
+          <ReviewSection
+            productId={product.id}
+            productName={product.name}
+            initialReviews={reviews}
+            initialStats={stats}
+            signedIn={Boolean(user)}
+            alreadyReviewed={alreadyReviewed}
+          />
 
           {related.length > 0 && (
             <div className="related-section">

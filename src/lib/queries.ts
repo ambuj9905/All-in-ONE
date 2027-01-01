@@ -37,6 +37,7 @@ function mapProduct(row: Row): Product {
     price_max: Number(row.price_max ?? 0) || Number(row.price),
     mrp: Number(row.mrp),
     moq: Number(row.moq),
+    stock: row.stock === null || row.stock === undefined ? null : Number(row.stock),
     images,
     is_new: Number(row.is_new ?? 0),
     is_featured: Number(row.is_featured ?? 0),
@@ -54,6 +55,9 @@ export function mapUser(row: Row): User {
     phone: String(row.phone ?? ""),
     role: String(row.role) === "admin" ? "admin" : "customer",
     provider: String(row.provider ?? "email"),
+    email_verified: Number(row.email_verified ?? 0),
+    phone_verified: Number(row.phone_verified ?? 0),
+    avatar: String(row.avatar ?? ""),
     created_at: String(row.created_at ?? ""),
   };
 }

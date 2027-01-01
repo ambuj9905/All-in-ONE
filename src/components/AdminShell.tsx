@@ -15,6 +15,10 @@ import {
   ExternalLink,
   Menu,
   X,
+  Star,
+  RotateCcw,
+  Bell,
+  FileBarChart,
 } from "lucide-react";
 import Logo from "./Logo";
 import type { User } from "@/lib/types";
@@ -27,6 +31,10 @@ const NAV = [
   { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquareText },
   { href: "/admin/banners", label: "Homepage Banners", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
+  { href: "/admin/refunds", label: "Cancellations & Refunds", icon: RotateCcw },
+  { href: "/admin/notifications", label: "Send Notifications", icon: Bell },
+  { href: "/admin/reports", label: "Reports & Activity", icon: FileBarChart },
 ];
 
 export default function AdminShell({ user, children }: { user: User; children: React.ReactNode }) {

@@ -4,36 +4,21 @@ import { categoriesSeed, productsSeed, bannersSeed } from "./seed-data";
 import { SITE } from "./settings";
 import type { DbAdapter, DbStatement } from "./db-adapter";
 
-/** Used only when ADMIN_PASSWORD is not set in the environment. */
-const DEFAULT_ADMIN_PASSWORD = "Gautam@9162";
 const DEFAULT_ADMIN_EMAIL = "allinonewholesale20@gmail.com";
-const OLD_DEFAULT_ADMIN_EMAIL = "admin@allinone.com";
 
 export async function seedDatabase(db: DbAdapter) {
-  // One-time upgrade for older databases: move the built-in admin to the new
-  // Gmail address and reset its password to the new default. The old email no
-  // longer exists after this, so later password changes are never overwritten.
-  const oldAdmin = await db.get<{ id: number }>("SELECT id FROM users WHERE email = ? AND role = 'admin'", [OLD_DEFAULT_ADMIN_EMAIL]);
-  if (oldAdmin) {
-    const clash = await db.get<{ id: number }>("SELECT id FROM users WHERE email = ?", [DEFAULT_ADMIN_EMAIL]);
-    if (!clash) {
-      await db.run("UPDATE users SET email = ?, password_hash = ? WHERE id = ?", [DEFAULT_ADMIN_EMAIL, bcrypt.hashSync(DEFAULT_ADMIN_PASSWORD, 10), Number(oldAdmin.id)]);
-      await db.run("DELETE FROM sessions WHERE user_id = ?", [Number(oldAdmin.id)]);
-    }
-  }
-
   const userRow = await db.get<{ c: number }>("SELECT COUNT(*) AS c FROM users");
   const userCount = Number(userRow?.c ?? 0);
   if (userCount === 0) {
     const adminEmail = (process.env.ADMIN_EMAIL || "").split(",")[0].trim() || DEFAULT_ADMIN_EMAIL;
     const envPassword = (process.env.ADMIN_PASSWORD || "").trim();
-    const adminPassword = envPassword || DEFAULT_ADMIN_PASSWORD;
+    const adminPassword = envPassword || crypto.randomBytes(12).toString("base64url");
     await db.run(
       "INSERT OR IGNORE INTO users (name, email, phone, password_hash, role, provider) VALUES (?, ?, ?, ?, 'admin', 'email')",
       ["Store Admin", adminEmail, SITE.phone, bcrypt.hashSync(adminPassword, 10)]
     );
     if (!envPassword) {
-      console.log(`\nAdmin login: ${adminEmail} (password: ${DEFAULT_ADMIN_PASSWORD} — change it after first sign-in)\n`);
+      console.log(`\nAdmin login: ${adminEmail} (password: ${adminPassword} — change it after first sign-in)\n`);
     }
   }
 

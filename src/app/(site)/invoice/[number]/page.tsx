@@ -1,3 +1,5 @@
+import OrderGate from "@/components/OrderGate";
+import { canViewOrder } from "@/lib/order-access";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,10 +44,18 @@ function paymentStatusLabel(order: Order): string {
   return "To be confirmed by our team";
 }
 
-export default async function InvoicePage({ params }: { params: Promise<{ number: string }> }) {
+export default async function InvoicePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ number: string }>;
+  searchParams: Promise<{ phone?: string }>;
+}) {
   const { number } = await params;
+  const { phone } = await searchParams;
   const order = await getOrderByNumber(number);
   if (!order) notFound();
+  if (!(await canViewOrder(order, phone))) return <OrderGate failed={Boolean(phone)} />;
   const user = await getCurrentUser();
   const isAdmin = user?.role === "admin";
 

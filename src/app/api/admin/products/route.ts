@@ -67,5 +67,9 @@ export async function POST(req: Request) {
     body.in_stock === false || body.in_stock === 0 ? 0 : 1,
     str(body.badge, 40)
   );
+  if (typeof body.stock === "string" || typeof body.stock === "number") {
+    const stock = String(body.stock).trim() === "" ? null : Math.floor(num(body.stock, 0));
+    await dbRun("UPDATE products SET stock = ? WHERE id = ?", stock, Number(res.lastInsertRowid));
+  }
   return ok({ id: Number(res.lastInsertRowid), slug: candidate }, 201);
 }

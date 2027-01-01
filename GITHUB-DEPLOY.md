@@ -83,7 +83,7 @@ Domain milne ke baad hosting me domain jod dijiye aur `NEXT_PUBLIC_SITE_URL` me 
 ## Admin login
 - URL: `https://all-in-one-wholesale-3d1635.freebuff.site/admin/login`
 - Email: `admin@allinone.com`
-- Password: `Aio@Sasaram#9162` — pehli baar login karke My Account → Login & Security se badal dijiye.
+- Password: `` — pehli baar login karke My Account → Login & Security se badal dijiye.
 
 ## Order aane ke baad kya karein
 1. Admin → **Orders** kholiye.

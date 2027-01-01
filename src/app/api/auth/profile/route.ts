@@ -12,6 +12,16 @@ export async function PUT(req: Request) {
   const phone = str(body.phone, 30);
   if (name.length < 2) return fail("Please enter your full name.");
   if (!isValidPhone(phone)) return fail("Please enter a valid mobile number.");
+  const last10 = phone.replace(/\D/g, "").slice(-10);
+  const taken = await dbGet(
+    "SELECT id FROM users WHERE id != ? AND REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','') LIKE ?",
+    current.id,
+    `%${last10}`
+  );
+  if (taken) return fail("This mobile number is already used by another account.", 409);
+  if (last10 !== String(current.phone || "").replace(/\D/g, "").slice(-10)) {
+    await dbRun("UPDATE users SET phone_verified = 0 WHERE id = ?", current.id);
+  }
   await dbRun("UPDATE users SET name = ?, phone = ? WHERE id = ?", name, phone, current.id);
   const row = await dbGet<Record<string, unknown>>("SELECT * FROM users WHERE id = ?", current.id);
   const user = mapUser(row as Record<string, unknown>);
