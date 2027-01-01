@@ -41,12 +41,19 @@ export async function GET(req: Request) {
     });
     if (!infoRes.ok) throw new Error("userinfo failed");
     const info = (await infoRes.json()) as { email?: string; name?: string; email_verified?: boolean };
-    if (!info.email) throw new Error("missing email");
+    if (!info.email || info.email_verified !== true) throw new Error("missing verified email");
 
-    let user = await dbGet<{ id: number; role: string }>("SELECT id, role FROM users WHERE email = ?", info.email.toLowerCase());
+    let user = await dbGet<{ id: number; role: string; email_verified?: number }>("SELECT id, role, email_verified FROM users WHERE email = ?", info.email.toLowerCase());
+    if (user && !user.email_verified) {
+      if (user.role !== "admin") {
+        await dbRun("UPDATE users SET password_hash = '' WHERE id = ?", user.id);
+        await dbRun("DELETE FROM sessions WHERE user_id = ?", user.id);
+      }
+      await dbRun("UPDATE users SET email_verified = 1 WHERE id = ?", user.id);
+    }
     if (!user) {
       const result = await dbRun(
-        "INSERT INTO users (name, email, phone, password_hash, role, provider) VALUES (?, ?, '', ?, 'customer', 'google')",
+        "INSERT INTO users (name, email, phone, password_hash, role, provider, email_verified) VALUES (?, ?, '', ?, 'customer', 'google', 1)",
         info.name || info.email.split("@")[0],
         info.email.toLowerCase(),
         newToken()

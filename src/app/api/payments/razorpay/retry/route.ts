@@ -43,6 +43,10 @@ export async function POST(req: Request) {
       notes: { order_number: order.order_number },
     });
     await dbRun(
+      "INSERT OR IGNORE INTO payment_attempts (razorpay_order_id, order_id) SELECT razorpay_order_id, id FROM orders WHERE id = ? AND razorpay_order_id != ''",
+      order.id
+    );
+    await dbRun(
       "UPDATE orders SET razorpay_order_id = ?, payment_status = 'pending' WHERE id = ?",
       rzpOrder.id,
       order.id

@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { orderAccess } from "@/lib/order-access";
 import crypto from "node:crypto";
 import { getCurrentUser, isValidEmail, isValidPhone } from "@/lib/auth";
 import { dbBatch, dbGet, dbRun } from "@/lib/db";
@@ -6,6 +8,8 @@ import { FREE_SHIPPING_THRESHOLD, SHIPPING_FLAT, SITE } from "@/lib/settings";
 import { createRazorpayOrder, getRazorpayKeys, isRazorpayEnabled } from "@/lib/razorpay";
 import { gstRate } from "@/lib/tax";
 import { notifyOrderPlaced } from "@/lib/email";
+import { addNotification } from "@/lib/community";
+import { logActivity } from "@/lib/otp";
 
 type IncomingItem = { id: number; quantity: number };
 
@@ -61,11 +65,13 @@ export async function POST(req: Request) {
 
   const resolved: { id: number; name: string; price: number; quantity: number; image: string }[] = [];
   for (const item of items) {
-    const p = await dbGet<{ id: number; name: string; price: number; images: string }>(
-      "SELECT id, name, price, images FROM products WHERE id = ? AND in_stock = 1",
+    const p = await dbGet<{ id: number; name: string; price: number; images: string; moq: number; stock: number | null }>(
+      "SELECT id, name, price, images, moq, stock FROM products WHERE id = ? AND in_stock = 1",
       item.id
     );
     if (!p) return fail("One of the products in your cart is no longer available.");
+    if (item.quantity < Number(p.moq)) return fail(`Minimum order for ${p.name} is ${p.moq} pcs.`);
+    if (p.stock !== null && item.quantity > Number(p.stock)) return fail(`Only ${Math.max(0, Number(p.stock))} pcs of ${p.name} are in stock.`);
     let image = "";
     try {
       const arr = JSON.parse(p.images);
@@ -130,6 +136,9 @@ export async function POST(req: Request) {
     return fail("We could not place your order. Please try again.", 500);
   }
 
+  const access = orderAccess(number, phone);
+  (await cookies()).set(access.name, access.value, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 24 * 60 * 60 });
+
   if (paymentMethod === "razorpay") {
     try {
       const keys = getRazorpayKeys();
@@ -180,6 +189,11 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Order notification failed:", err);
   }
+
+  if (user) {
+    await addNotification(user.id, `Order ${number} placed`, `We received your order of ₹${total.toFixed(0)}. Our team will confirm it shortly.`, `/order-confirmation/${number}`);
+  }
+  await logActivity(email, "place_order", `${number} · ₹${total.toFixed(0)}`);
 
   return ok({ order_number: number, subtotal, shipping, total }, 201);
 }

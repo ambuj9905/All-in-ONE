@@ -7,7 +7,49 @@ export interface User {
   phone: string;
   role: Role;
   provider: string;
+  email_verified?: number;
+  phone_verified?: number;
+  avatar?: string;
   created_at: string;
+}
+
+export interface Review {
+  id: number;
+  product_id: number;
+  user_id: number;
+  name: string;
+  rating: number;
+  title: string;
+  body: string;
+  status: string;
+  created_at: string;
+}
+
+export interface Notification {
+  id: number;
+  user_id: number;
+  title: string;
+  body: string;
+  link: string;
+  read_at: string;
+  created_at: string;
+}
+
+export interface RefundRequest {
+  id: number;
+  order_id: number;
+  order_number: string;
+  user_id: number | null;
+  name: string;
+  email: string;
+  phone: string;
+  kind: string;
+  reason: string;
+  details: string;
+  status: string;
+  admin_note: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Category {
@@ -33,6 +75,7 @@ export interface Product {
   price_max: number;
   mrp: number;
   moq: number;
+  stock?: number | null;
   images: string[];
   is_new: number;
   is_featured: number;

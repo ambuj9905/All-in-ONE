@@ -26,9 +26,10 @@ export function newToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
-export async function createSession(userId: number): Promise<string> {
+export async function createSession(userId: number, remember = true): Promise<string> {
   const token = newToken();
-  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const days = remember ? SESSION_DAYS : 1;
+  const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   await dbRun(
     "INSERT INTO sessions (id, token_hash, user_id, expires_at) VALUES (?, ?, ?, ?)",
     crypto.randomUUID(),

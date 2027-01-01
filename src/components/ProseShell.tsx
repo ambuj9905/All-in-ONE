@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
+  { href: "/faq", label: "FAQ" },
   { href: "/how-to-order", label: "How to Order" },
   { href: "/shipping-policy", label: "Shipping Policy" },
   { href: "/return-refund-policy", label: "Return & Refund" },

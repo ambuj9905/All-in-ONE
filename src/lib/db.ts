@@ -43,8 +43,34 @@ async function init(): Promise<DbAdapter> {
     adapter = createNodeAdapter(file);
   }
   await adapter.batch(schemaStatements());
+  await migrate(adapter);
   await seedDatabase(adapter);
   return adapter;
+}
+
+/** Adds new columns to tables that already exist in older databases. */
+async function migrate(adapter: DbAdapter): Promise<void> {
+  const alters = [
+    "ALTER TABLE products ADD COLUMN stock INTEGER",
+    "ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN phone_verified INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''",
+  ];
+  for (const sql of alters) {
+    try {
+      await adapter.run(sql, []);
+    } catch {
+      // Column already exists.
+    }
+  }
+  const triggers = [
+    `CREATE TRIGGER IF NOT EXISTS stock_take AFTER INSERT ON order_items BEGIN UPDATE products SET stock = stock - NEW.quantity WHERE id = NEW.product_id; END`,
+    `CREATE TRIGGER IF NOT EXISTS stock_guard BEFORE INSERT ON order_items WHEN (SELECT stock FROM products WHERE id = NEW.product_id) < NEW.quantity BEGIN SELECT RAISE(ABORT, 'out of stock'); END`,
+    `CREATE TRIGGER IF NOT EXISTS stock_cancel AFTER UPDATE OF status ON orders WHEN NEW.status = 'cancelled' AND OLD.status != 'cancelled' BEGIN UPDATE products SET stock = stock + (SELECT SUM(quantity) FROM order_items WHERE order_id = NEW.id AND product_id = products.id) WHERE id IN (SELECT product_id FROM order_items WHERE order_id = NEW.id); END`,
+    `CREATE TRIGGER IF NOT EXISTS stock_uncancel AFTER UPDATE OF status ON orders WHEN OLD.status = 'cancelled' AND NEW.status != 'cancelled' BEGIN UPDATE products SET stock = stock - (SELECT SUM(quantity) FROM order_items WHERE order_id = NEW.id AND product_id = products.id) WHERE id IN (SELECT product_id FROM order_items WHERE order_id = NEW.id); END`,
+    `CREATE TRIGGER IF NOT EXISTS stock_delete BEFORE DELETE ON orders WHEN OLD.status != 'cancelled' BEGIN UPDATE products SET stock = stock + (SELECT SUM(quantity) FROM order_items WHERE order_id = OLD.id AND product_id = products.id) WHERE id IN (SELECT product_id FROM order_items WHERE order_id = OLD.id); END`,
+  ];
+  for (const sql of triggers) await adapter.run(sql, []);
 }
 
 export async function getAdapter(): Promise<DbAdapter> {

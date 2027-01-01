@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, User, Heart, ShoppingBag, Menu, X, ChevronDown, Phone, ArrowRight } from "lucide-react";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import { useStore } from "./StoreProvider";
 import { SITE } from "@/lib/settings";
 
@@ -17,7 +18,9 @@ interface NavCategory {
 const NAV = [
   { label: "Home", href: "/" },
   { label: "Catalogue", href: "/catalogue", hasMenu: true },
+  { label: "Categories", href: "/categories" },
   { label: "New Arrivals", href: "/new-arrivals" },
+  { label: "Services", href: "/services" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -132,6 +135,7 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
             <Link href="/account" className="icon-btn hide-sm" aria-label="My account">
               <User size={20} />
             </Link>
+            <ThemeToggle />
             <Link href="/wishlist" className="icon-btn" aria-label={`Wishlist, ${wishlistCount} items`}>
               <Heart size={20} />
               {wishlistCount > 0 && <span className="count-badge">{wishlistCount}</span>}
@@ -198,6 +202,8 @@ export default function Header({ categories }: { categories: NavCategory[] }) {
               </Link>
             ))}
             <Link href="/account">My Account</Link>
+            <Link href="/faq">FAQ</Link>
+            <Link href="/blog">Blog &amp; News</Link>
             <Link href="/wishlist">Wishlist ({wishlistCount})</Link>
             <Link href="/cart">Cart ({cartCount})</Link>
           </nav>

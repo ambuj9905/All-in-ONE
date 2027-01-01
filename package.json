@@ -11,7 +11,8 @@
     "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "seed": "tsx scripts/seed.ts",
     "backup": "node scripts/backup.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/smoke.mjs"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",

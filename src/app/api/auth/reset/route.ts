@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   );
   if (!row) return fail("This reset link is invalid or has expired. Please request a new one.", 400);
 
-  await dbRun("UPDATE users SET password_hash = ? WHERE id = ?", bcrypt.hashSync(password, 10), row.user_id);
+  await dbRun("UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?", bcrypt.hashSync(password, 10), row.user_id);
   await dbRun("UPDATE password_resets SET used = 1 WHERE id = ?", row.id);
   await dbRun("DELETE FROM sessions WHERE user_id = ?", row.user_id);
   return ok({ message: "Your password has been updated. You can sign in now." });

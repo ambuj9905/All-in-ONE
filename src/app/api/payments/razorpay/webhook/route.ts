@@ -61,8 +61,8 @@ export async function POST(req: Request) {
     const paymentId = String(payment?.id || "");
     if (razorpayOrderId) {
       const order = await dbGet<OrderRow>(
-        "SELECT id, order_number, total, payment_status, status FROM orders WHERE razorpay_order_id = ?",
-        razorpayOrderId
+        "SELECT id, order_number, total, payment_status, status FROM orders WHERE razorpay_order_id = ? OR id = (SELECT order_id FROM payment_attempts WHERE razorpay_order_id = ?)",
+        razorpayOrderId, razorpayOrderId
       );
       if (order && order.payment_status !== "paid") {
         const expectedPaise = Math.round(Number(order.total) * 100);

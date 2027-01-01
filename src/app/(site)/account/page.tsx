@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import AccountClient from "@/components/AccountClient";
 import { getCurrentUser } from "@/lib/auth";
 import { getOrdersByUser } from "@/lib/queries";
+import { getNotifications, getRefundRequestsByUser, getReviewsByUser } from "@/lib/community";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const orders = await getOrdersByUser(user.id);
+  const sp = await searchParams;
+  const [orders, notifications, refunds, reviews] = await Promise.all([
+    getOrdersByUser(user.id),
+    getNotifications(user.id),
+    getRefundRequestsByUser(user.id),
+    getReviewsByUser(user.id),
+  ]);
 
   return (
     <>
@@ -28,13 +35,20 @@ export default async function AccountPage() {
             <ChevronRight size={13} />
             <span>My Account</span>
           </nav>
-          <span className="eyebrow">Wholesale account</span>
-          <h1>My account</h1>
-          <p>Track orders, update your details and manage how you sign in.</p>
+          <span className="eyebrow">Wholesale dashboard</span>
+          <h1>My dashboard</h1>
+          <p>Track orders, see payments, manage requests and update your profile — all in one place.</p>
         </div>
       </section>
       <div className="container">
-        <AccountClient user={user} orders={orders} />
+        <AccountClient
+          user={user}
+          orders={orders}
+          notifications={notifications}
+          refunds={refunds}
+          reviews={reviews}
+          initialTab={sp.tab}
+        />
       </div>
     </>
   );

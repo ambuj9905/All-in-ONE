@@ -69,7 +69,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
           <div className="pdp-buy-row">
             <div className="qty-stepper" aria-label="Quantity">
-              <button type="button" onClick={() => setQty(Math.max(1, qtyCount - product.moq || qtyCount - 1))} aria-label="Decrease quantity">
+              <button type="button" onClick={() => setQty(Math.max(product.moq || 1, qtyCount - (product.moq || 1)))} aria-label="Decrease quantity">
                 <Minus size={15} />
               </button>
               <input

@@ -6,7 +6,7 @@ LIVE WEBSITE (internet par chal rahi hai)
   Customer site: https://all-in-one-wholesale-3d1635.freebuff.site
   Admin:         https://all-in-one-wholesale-3d1635.freebuff.site/admin/login
   Email:         allinonewholesale20@gmail.com
-  Password:      Gautam@9162  (pehli baar login karke My Account -> Login & Security se badal lein)
+  Password:      .env.local ka ADMIN_PASSWORD (khali ho to terminal me print hota hai)
 
   Website ka data Cloudflare ke database (D1) me aur upload ki hui photos
   Cloudflare storage (R2) me safe rehta hai. Hosting free hai.

@@ -5557,3 +5557,77 @@ ol {
   .invoice-sheet { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
   a { color: inherit !important; text-decoration: none !important; }
 }
+
+/* ============ Dark mode ============ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --orange: #f08a4b;
+  --orange-dark: #ff9a5c;
+  --orange-soft: #3a2418;
+  --orange-wash: #2a1b13;
+  --brown: #f6ece2;
+  --brown-2: #e9dccf;
+  --brown-3: #d8c7b6;
+  --cream: #17110d;
+  --cream-2: #201812;
+  --cream-3: #120d0a;
+  --sand: #3a2e25;
+  --ink: #efe5db;
+  --muted: #b7a696;
+  --white: #1b1511;
+  --line: rgba(255, 238, 220, 0.12);
+  --line-strong: rgba(255, 238, 220, 0.22);
+  --green: #6fd39a;
+  --red: #ff8a80;
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dark"] body {
+  background: var(--cream-3);
+  color: var(--ink);
+}
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .nav-wrap,
+html[data-theme="dark"] .dropdown-inner,
+html[data-theme="dark"] .search-panel,
+html[data-theme="dark"] .drawer-panel,
+html[data-theme="dark"] .category-card,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .account-card,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .admin-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .auth-card {
+  background-color: var(--white);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .topbar {
+  background: var(--cream-2);
+}
+html[data-theme="dark"] .hero-pill {
+  background: var(--white);
+  color: var(--brown);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .footer-newsletter,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .admin-sidebar,
+html[data-theme="dark"] .admin-topbar,
+html[data-theme="dark"] .page-hero {
+  color: var(--ink);
+}
+html[data-theme="dark"] .page-hero {
+  background: var(--cream-2);
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: var(--white);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+html[data-theme="dark"] img {
+  filter: brightness(0.92);
+}
