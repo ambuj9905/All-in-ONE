@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   }
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return NextResponse.redirect(new URL("/login?error=google", req.url));
+  if (!clientId || !clientSecret) return NextResponse.redirect(new URL("/login", req.url));
 
   try {
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {

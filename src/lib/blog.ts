@@ -13,10 +13,10 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "How to choose the right wholesale products for your shop",
     date: "2026-12-20",
     tag: "Buying guide",
-    excerpt: "Start with fast-moving daily items, check MOQ against your counter sales, and test new categories in small cartons before going big.",
+    excerpt: "Start with fast-moving daily items, check stock against your counter sales, and test new categories in small cartons before going big.",
     body: [
       "The safest way to grow a retail shop is to stock what sells every week. Household helpers, bottles and tumblers, lunch boxes and stationery move all year. Festive items like diyas and decorations bring higher margins in season, but plan them a month or two before the festival.",
-      "Always compare the MOQ with your real weekly sales. One carton of 200 pieces sounds cheap per piece, but only order it if you can sell it in a reasonable time. Our catalogue shows the MOQ on every product so you can plan your cash.",
+      "Always compare the quantity with your real weekly sales. A large pack sounds cheap per piece, but only order it if you can sell it in a reasonable time. Our catalogue shows stock on every product so you can plan your cash.",
       "Start with two or three categories you already know. Add one new category in a small quantity, display it near the counter, and see how customers respond. Once a product sells out, mark it and reorder on ALL IN ONE from your account in a few clicks.",
       "Finally, watch the margin, not just the price. A product that sells fast at a small margin is often better than a slow mover with a big margin.",
     ],

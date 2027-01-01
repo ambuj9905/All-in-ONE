@@ -66,7 +66,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     id
   );
   if (typeof body.stock === "string" || typeof body.stock === "number") {
-    const stock = String(body.stock).trim() === "" ? null : Math.floor(num(body.stock, 0));
+    const stock = String(body.stock).trim() === "" ? null : Math.max(0, Math.floor(num(body.stock, 0)));
     await dbRun("UPDATE products SET stock = ? WHERE id = ?", stock, id);
   }
   return ok({ product: await getProductById(id) });

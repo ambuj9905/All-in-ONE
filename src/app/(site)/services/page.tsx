@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const SERVICES = [
-  { icon: PackageCheck, title: "Bulk wholesale supply", text: "767+ products across 39 categories — festive and pooja items, bottles and tumblers, lunch boxes, household helpers, stationery, fans, watches and more. MOQ is clearly written on every product." },
+  { icon: PackageCheck, title: "Bulk wholesale supply", text: "767+ products across 39 categories — festive and pooja items, bottles and tumblers, lunch boxes, household helpers, stationery, fans, watches and more. Prices and stock are clearly written on every product." },
   { icon: Truck, title: "Dispatch across India", text: "Orders are packed and handed to trusted couriers after confirmation. A flat ₹199 shipping applies, and orders of ₹5,000+ ship free. Tracking details are emailed and shown on your order page." },
   { icon: BadgeIndianRupee, title: "Flexible payments", text: "Pay by cash on delivery, UPI or bank transfer. Regular buyers can ask for credit terms. Online payment by card or net banking is enabled through Razorpay once the merchant account is connected." },
   { icon: FileText, title: "GST invoices", text: "Every order has a printable invoice with GST breakdown. Add your GSTIN to your account details and we will include it on the invoice." },
@@ -30,7 +30,7 @@ export default function ServicesPage() {
           </nav>
           <span className="eyebrow">What we do</span>
           <h1>Wholesale supply, made simple.</h1>
-          <p>Everything a shop owner needs — one catalogue, clear MOQ, packed cartons and dependable delivery.</p>
+          <p>Everything a shop owner needs — one catalogue, clear prices, packed cartons and dependable delivery.</p>
         </div>
       </section>
       <section className="section">

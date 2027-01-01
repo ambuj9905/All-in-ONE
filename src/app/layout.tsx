@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Manrope } from "next/font/google";
 import "./globals.css";
+import "./compact.css";
+import "./compact-mobile.css";
+import "./arte.css";
 import { StoreProvider } from "@/components/StoreProvider";
 
 const playfair = Playfair_Display({
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | ALL IN ONE Wholesale",
   },
   description:
-    "ALL IN ONE is a wholesale partner for retailers, resellers and shop owners. Shop 767 products across 39 categories — Diwali and pooja items, bottles and tumblers, lunch boxes, household helpers, stationery, fans, smart watches and more — with clear prices and MOQ.",
+    "ALL IN ONE is a wholesale partner for retailers, resellers and shop owners. Shop 767 products across 39 categories — Diwali and pooja items, bottles and tumblers, lunch boxes, household helpers, stationery, fans, smart watches and more — with clear prices, and order 1 piece or more.",
   keywords: [
     "wholesale India",
     "wholesale diwali diya",

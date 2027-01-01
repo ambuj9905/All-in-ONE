@@ -51,12 +51,14 @@ export default function ProductCard({ product, priority = false }: { product: Pr
           <h3 className="product-title">
             <Link href={`/product/${product.slug}`}>{product.name}</Link>
           </h3>
-          <p className="product-desc">{product.short_description}</p>
           <div className="product-price-row">
             <div>
               <span className="price">{formatPriceRange(product.price, product.price_max)}</span>
+              <span className="price-unit"> / pc</span>
             </div>
-            <span className="moq">MOQ {product.moq} pcs</span>
+            {typeof product.stock === "number" && product.stock <= 10 && product.in_stock && (
+              <span className="moq">{Math.max(0, product.stock)} pcs left</span>
+            )}
           </div>
           <div className="product-actions">
             <button
@@ -68,7 +70,7 @@ export default function ProductCard({ product, priority = false }: { product: Pr
               <ShoppingBag size={15} /> Add to Cart
             </button>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEnquire(true)}>
-              <MessageSquareText size={15} /> Enquire Now
+              <MessageSquareText size={15} /> Enquire
             </button>
           </div>
         </div>
